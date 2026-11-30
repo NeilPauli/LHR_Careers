@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import { requireActiveMember } from "@/lib/auth";
 import { joinList } from "@/lib/student-options";
 import { loadStudentProfile, readiness } from "@/lib/student";
 import { TEAMS } from "@/lib/teams";
+import { setVisibility } from "./actions";
 import { ChooseTeamForm } from "./choose-team-form";
 import { PhotoCard } from "./photo-card";
 import { PortfolioCard } from "./portfolio-card";
@@ -58,15 +60,36 @@ export default async function ProfilePage() {
         </p>
       </header>
 
-      {visible && ready.missingForPartners.length > 0 && (
-        <section className="listing-banner" role="status" aria-labelledby="listing-banner-title">
-          <h2 id="listing-banner-title">Partners can&apos;t see your profile yet</h2>
-          <p>You&apos;re not in the student directory until you add:</p>
-          <ul>
-            {ready.missingForPartners.map((item) => (
-              <li key={item}>{item[0].toUpperCase() + item.slice(1)}</li>
-            ))}
-          </ul>
+      {(!visible || ready.missingForPartners.length > 0) && (
+        <section className="listing-banner" role="alert" aria-labelledby="listing-banner-title">
+          <div className="listing-banner-body">
+            <h2 id="listing-banner-title">Recruiters can&apos;t see your profile</h2>
+            {!visible ? (
+              <>
+                <p>
+                  You&apos;ve hidden it, so you won&apos;t show up in the student directory and partner companies
+                  can&apos;t find you for internships or jobs.
+                </p>
+                <form action={setVisibility} className="listing-banner-action">
+                  <SubmitButton name="visible" value="true" pendingLabel="Showing…">
+                    Show my profile to Partners
+                  </SubmitButton>
+                </form>
+              </>
+            ) : (
+              <>
+                <p>
+                  You won&apos;t show up in the student directory, and partner companies can&apos;t find you for
+                  internships or jobs, until you add:
+                </p>
+                <ul>
+                  {ready.missingForPartners.map((item) => (
+                    <li key={item}>{item[0].toUpperCase() + item.slice(1)}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
         </section>
       )}
 

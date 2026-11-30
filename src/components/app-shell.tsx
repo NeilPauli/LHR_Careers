@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Viewer } from "@/lib/auth";
 import { Logo } from "@/components/lockup";
+import { ListingAlert } from "@/components/listing-alert";
 import { NavLink } from "@/components/nav-link";
 
 type NavItem = { href: string; label: string };
@@ -27,7 +28,18 @@ function navFor(viewer: Viewer, isVc: boolean): NavItem[] {
 }
 
 // isVc: the viewer recruits for a VC Partner, which also brings in its portfolio companies.
-export function AppShell({ viewer, isVc = false, children }: { viewer: Viewer; isVc?: boolean; children: React.ReactNode }) {
+// unlisted: set for a student Partners can't find yet, which puts a warning on every page.
+export function AppShell({
+  viewer,
+  isVc = false,
+  unlisted = null,
+  children,
+}: {
+  viewer: Viewer;
+  isVc?: boolean;
+  unlisted?: { hidden: boolean } | null;
+  children: React.ReactNode;
+}) {
   const nav = navFor(viewer, isVc);
   const name = viewer.fullName ?? viewer.email;
 
@@ -79,6 +91,7 @@ export function AppShell({ viewer, isVc = false, children }: { viewer: Viewer; i
           </details>
         </div>
       </header>
+      {unlisted && <ListingAlert hidden={unlisted.hidden} />}
       <main className="shell-main">{children}</main>
     </div>
   );

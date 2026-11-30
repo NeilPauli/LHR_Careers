@@ -1102,13 +1102,25 @@ button.slot-cal-day.is-active { background: var(--color-accent); color: var(--co
 .date-tile-day { padding-top: 4px; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-ink); }
 .date-tile-weekday { padding-bottom: 4px; font-size: var(--text-xs); color: var(--color-muted); }
 
-/* A student who isn't listed yet: said plainly, at the top of their profile. */
-.listing-banner { display: grid; gap: var(--space-xs); margin-bottom: var(--space-lg); padding: var(--space-lg) var(--space-xl); border: 1px solid var(--color-notice-ink); border-radius: var(--radius-card); background: var(--color-notice); color: var(--color-notice-ink); }
-.listing-banner h2 { font-size: var(--text-xl); color: inherit; }
-.listing-banner p { font-size: var(--text-md); }
-.listing-banner ul { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-2xs) 0 0; padding: 0; list-style: none; }
-.listing-banner li { padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-chip); background: var(--color-paper-2); font-weight: 600; }
+/* A student who isn't listed yet: the first thing on their profile, as an error notice at panel scale. */
+.listing-banner { margin-bottom: var(--space-xl); padding: var(--space-lg); border: 1px solid color-mix(in oklab, var(--color-error) 30%, transparent); border-radius: var(--radius-card); background: var(--color-error-wash); }
+.listing-banner-body { display: grid; gap: var(--space-xs); }
+.listing-banner h2 { font-size: var(--text-section); color: var(--color-error); }
+.listing-banner p { color: var(--color-ink); }
+.listing-banner ul { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.listing-banner li { padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-chip); background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; }
+.listing-banner-action { margin-top: var(--space-sm); }
 @media (max-width: 40rem) { .listing-banner { padding: var(--space-md); } }
+
+/* The same message on every other page: a band under the app bar, in the error notice's colours. */
+.listing-alert { background: var(--color-error-wash); border-bottom: 1px solid color-mix(in oklab, var(--color-error) 30%, transparent); }
+.listing-alert-inner { display: flex; align-items: center; gap: var(--space-md); max-width: 76rem; margin-inline: auto; padding: var(--space-sm) var(--space-lg); }
+.listing-alert p { flex: 1; max-width: none; font-size: var(--text-sm); color: var(--color-error); }
+.listing-alert strong { font-weight: 600; }
+.listing-alert-btn { flex: none; }
+@media (max-width: 56rem) {
+  .listing-alert-inner { flex-wrap: wrap; gap: var(--space-xs) var(--space-md); padding-inline: var(--space-md); }
+}
 
 /* Recruiters with open times, on a member's Meetings page. */
 .open-times { display: grid; gap: var(--space-md); }
