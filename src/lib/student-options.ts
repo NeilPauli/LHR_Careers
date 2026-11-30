@@ -46,6 +46,46 @@ export function termIndex(term: Term) {
   return term.year * 3 + GRAD_SEMESTERS.findIndex((s) => s.value === term.semester);
 }
 
+// Majors from the general-meeting sign-up form. Anything else goes in "Other", typed in.
+export const MAJORS = [
+  "Accounting",
+  "Aerospace Engineering",
+  "Architecture",
+  "Arts and Entertainment Technologies",
+  "Biochemistry",
+  "Biomedical Engineering",
+  "Business/McCombs",
+  "Chemical Engineering",
+  "Chemistry",
+  "Civil Engineering",
+  "Computational Engineering",
+  "Computer Science",
+  "Data Science (SDS)",
+  "Design",
+  "Design & AET",
+  "Economics",
+  "Electrical and Computer Engineering (ECE)",
+  "English",
+  "Geosciences",
+  "Health and Society",
+  "IMPA",
+  "Informatics",
+  "International Relations / Economics",
+  "Linguistics",
+  "Math",
+  "Mechanical Engineering",
+  "Neuroscience",
+  "Petroleum Engineering",
+  "Physics",
+  "Plan II",
+  "PR/Advertising",
+  "Public Health",
+  "RTF/Journalism",
+  "Sociology",
+  "Undeclared",
+] as const;
+export const OTHER_MAJOR = "other";
+
 export const GRAD_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
 
 // "May 2027". Profiles saved before months existed fall back to their semester, "Spring 2027".

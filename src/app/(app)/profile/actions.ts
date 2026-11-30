@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import {
   CAREER_INTEREST,
   CITIZENSHIP,
+  MAJORS,
+  OTHER_MAJOR,
   MAX_FILE_BYTES,
   MAX_MODEL_BYTES,
   MAX_MODEL_PREVIEW_BYTES,
@@ -79,6 +81,7 @@ const profileSchema = z
     subsystem_id: z.string().transform((value) => value || null),
     position: text(80, "Your role"),
     major: text(120, "Major"),
+    major_other: z.boolean(),
     grad_month: z
       .string()
       .transform((value) => (value ? Number(value) : null))
@@ -110,10 +113,20 @@ const profileSchema = z
     skills: z.array(z.uuid()).max(MAX_SKILLS, `Pick at most ${MAX_SKILLS} skills.`),
   })
   .superRefine((value, ctx) => {
+    if (value.major_other && value.major === null) {
+      ctx.addIssue({ code: "custom", path: ["major"], message: "Type your major, or pick one from the list." });
+    }
     if ((value.grad_year === null) !== (value.grad_month === null)) {
       ctx.addIssue({ code: "custom", path: ["grad_year"], message: "Pick both the month and the year." });
     }
   });
+
+// The listed major, or the one typed under "Other". A value that's neither counts as blank.
+function majorFrom(formData: FormData) {
+  const picked = String(formData.get("major") ?? "");
+  if (picked === OTHER_MAJOR) return { major: String(formData.get("major_other") ?? "").replace(/\s+/g, " "), other: true };
+  return { major: (MAJORS as readonly string[]).includes(picked) ? picked : "", other: false };
+}
 
 export async function saveProfile(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
   const viewer = await requireActiveMember();
@@ -122,7 +135,8 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
     full_name: String(formData.get("full_name") ?? ""),
     subsystem_id: String(formData.get("subsystem_id") ?? ""),
     position: String(formData.get("position") ?? ""),
-    major: String(formData.get("major") ?? ""),
+    major: majorFrom(formData).major,
+    major_other: majorFrom(formData).other,
     grad_month: String(formData.get("grad_month") ?? ""),
     grad_year: String(formData.get("grad_year") ?? ""),
     gpa: String(formData.get("gpa") ?? ""),
@@ -146,7 +160,9 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
     return { status: "error", message: "Some fields need a fix before we can save.", fieldErrors };
   }
 
-  const { full_name, skills, ...student } = parsed.data;
+  // major_other only steers validation; it isn't a column.
+  const { full_name, skills, ...rest } = parsed.data;
+  const student = { ...rest, major_other: undefined };
   const supabase = await createClient();
 
   const { error: nameError } = await supabase.from("profiles").update({ full_name }).eq("id", viewer.id);

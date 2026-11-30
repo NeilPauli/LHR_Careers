@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import type { Skill, StudentRow, Subsystem } from "@/lib/student";
-import { CAREER_INTEREST, CITIZENSHIP, GRAD_MONTHS, MAX_SKILLS, MAX_WORDS, countWords, gradYears } from "@/lib/student-options";
+import { CAREER_INTEREST, CITIZENSHIP, GRAD_MONTHS, MAJORS, MAX_SKILLS, OTHER_MAJOR, MAX_WORDS, countWords, gradYears } from "@/lib/student-options";
 import { saveProfile, type ProfileState } from "./actions";
 
 type Props = {
@@ -73,9 +73,7 @@ export function ProfileForm({ fullName, email, student, subsystems, skills, skil
             <input id="position" name="position" className="input" maxLength={80} defaultValue={s?.position ?? ""} {...invalid(errors.position, "position", true)} />
           </Field>
         </div>
-        <Field name="major" label="Major" error={errors.major}>
-          <input id="major" name="major" className="input" maxLength={120} autoComplete="off" defaultValue={s?.major ?? ""} {...invalid(errors.major, "major")} />
-        </Field>
+        <MajorField current={s?.major ?? null} error={errors.major} />
         <div className="form-row">
           <fieldset className="field">
             <legend className="field-label">Graduation</legend>
@@ -247,6 +245,52 @@ export function ProfileForm({ fullName, email, student, subsystems, skills, skil
         </SubmitButton>
       </div>
     </form>
+  );
+}
+
+// A major from the list, or "Other" with the major typed in. A saved major that isn't on the
+// list opens as Other with its text, so nothing a student entered before is lost.
+function MajorField({ current, error }: { current: string | null; error?: string }) {
+  const listed = current !== null && (MAJORS as readonly string[]).includes(current);
+  const [choice, setChoice] = useState(current === null ? "" : listed ? current : OTHER_MAJOR);
+  return (
+    <div className="field">
+      <label className="field-label" htmlFor="major">
+        Major
+      </label>
+      <select id="major" name="major" className="input" value={choice} onChange={(event) => setChoice(event.target.value)} {...invalid(choice === OTHER_MAJOR ? undefined : error, "major")}>
+        <option value="">Choose your major</option>
+        {MAJORS.map((major) => (
+          <option key={major} value={major}>
+            {major}
+          </option>
+        ))}
+        <option value={OTHER_MAJOR}>Other</option>
+      </select>
+      {choice === OTHER_MAJOR && (
+        <>
+          <label className="sr-only" htmlFor="major_other">
+            Your major
+          </label>
+          <input
+            id="major_other"
+            name="major_other"
+            className="input"
+            maxLength={120}
+            autoComplete="off"
+            placeholder="Type your major"
+            defaultValue={listed ? "" : (current ?? "")}
+            autoFocus={current === null || listed}
+            {...invalid(error, "major")}
+          />
+        </>
+      )}
+      {error && (
+        <p className="field-error" id="major-error">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
