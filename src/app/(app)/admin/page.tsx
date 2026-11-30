@@ -59,7 +59,7 @@ export default async function AdminPage() {
                   Asked
                 </th>
                 <th scope="col">
-                  <span className="visually-hidden">Decision</span>
+                  <span className="sr-only">Decision</span>
                 </th>
               </tr>
             </thead>

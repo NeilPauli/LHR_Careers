@@ -26,10 +26,14 @@ Every candidate builds race cars on a named team and subsystem. A Partner can fi
 
 ## Operating Context
 
-- Partners browse the resume book, view resumes in the browser, download them, and contact students directly by email or LinkedIn. There is no request/approval gate.
+- Partners browse the Student directory, view resumes in the browser, download them, and contact students directly by email or LinkedIn. There is no request/approval gate.
+- A profile is listed once it has a resume, a major, a graduation date and at least one CAD model, photo or video, and the student hasn't hidden it. Admins can remind students who are missing work (Admin → Members).
+- Recruiters can invite a student to book a time. They set hours, timezone, meeting length, gap, meeting link and time off once (Partner → Calendar); the student picks an open time and both get an .ics invite from bookings@lhrsolar.org. Reschedules and cancellations send updates with the same UID. No Google or Outlook calendar is connected, so links in the emails cancel or reschedule without signing in.
+- Recruiters build shortlists their whole company shares, with a note per student, and can share a list with a colleague at their own email domain as a private 30-day link. The link shows only students the company can still see, and every resume opened from it is logged.
 - Job posts live on the site but send students to the company's own external application. Partners see views, click-throughs and a list of students who marked "I applied".
 - Students get in by being on an admin roster, or by requesting with a @utexas.edu account and being approved by a team lead or admin.
-- Partners get in by admin invite, or by public request plus approval. Every approved Partner sees all three teams.
+- Partners get in by admin invite, or by public request plus approval. By default a Partner sees all three teams; admins can limit a company to some teams and set an end date for its access (Admin → Companies). Job posts can only target the teams a company sees.
+- VC firms are Partners of kind "VC" with a number of portfolio places. Their recruiters invite portfolio companies (Partner → Portfolio); each one gets its own access, with the VC's team scope and end date copied at invite time. A VC and its portfolio companies don't see each other's activity.
 - Each team's subsystems come from the 26–27 lead charts and are editable by admins each year.
 
 ## Capabilities and Constraints
@@ -38,7 +42,7 @@ Every candidate builds race cars on a named team and subsystem. A Partner can fi
 - Citizenship field: U.S. Citizen / U.S. Permanent Resident (Green Card) / Other: will require work visa support / Prefer not to say. Partner filter: "U.S. Citizens & Green Card holders only".
 - Partner tiers are display-only: they order the logo wall and highlight jobs, and grant no extra access.
 - Resume views and downloads are logged for admin review.
-- Deferred: VC Partner accounts with portfolio-company invites (the data model should allow a parent company later); weekly jobs digest.
+- Deferred: weekly jobs digest; two-way Google calendar sync.
 
 ## Brand Commitments
 

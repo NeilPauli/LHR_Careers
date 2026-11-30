@@ -7,7 +7,8 @@ import { loadModelMesh } from "@/lib/model-preview";
 
 // Draws a portfolio model's preview mesh. It renders only when the view changes, so an open
 // viewer costs nothing while the recruiter reads.
-export default function ModelViewer({ url, title }: { url: string; title: string }) {
+// `zoom` off keeps the mouse wheel and pinch for the page, for a viewer set into a scrolling page.
+export default function ModelViewer({ url, title, zoom = true }: { url: string; title: string; zoom?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const resetView = useRef<() => void>(() => {});
   const [progress, setProgress] = useState(0);
@@ -23,7 +24,7 @@ export default function ModelViewer({ url, title }: { url: string; title: string
       .then((mesh) => {
         if (abort.signal.aborted) return;
         if (!mesh || mesh.groups.length === 0) return setState("error");
-        cleanup = draw(container, mesh, (reset) => (resetView.current = reset));
+        cleanup = draw(container, mesh, zoom, (reset) => (resetView.current = reset));
         setState("ready");
       })
       .catch(() => {
@@ -34,7 +35,7 @@ export default function ModelViewer({ url, title }: { url: string; title: string
       abort.abort();
       cleanup();
     };
-  }, [url]);
+  }, [url, zoom]);
 
   return (
     <div className="model-viewer">
@@ -52,7 +53,7 @@ export default function ModelViewer({ url, title }: { url: string; title: string
       )}
       {state === "ready" && (
         <div className="model-toolbar">
-          <p className="field-hint">Drag to rotate, scroll or pinch to zoom, right-drag or two fingers to pan.</p>
+          <p className="field-hint">{zoom ? "Drag to rotate, scroll or pinch to zoom, right-drag or two fingers to pan." : "Drag to rotate, right-drag or two fingers to pan."}</p>
           <button type="button" className="btn btn-secondary" onClick={() => resetView.current()}>
             Reset view
           </button>
@@ -62,7 +63,7 @@ export default function ModelViewer({ url, title }: { url: string; title: string
   );
 }
 
-function draw(container: HTMLElement, mesh: NonNullable<Awaited<ReturnType<typeof loadModelMesh>>>, onReset: (reset: () => void) => void) {
+function draw(container: HTMLElement, mesh: NonNullable<Awaited<ReturnType<typeof loadModelMesh>>>, zoom: boolean, onReset: (reset: () => void) => void) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
@@ -100,6 +101,7 @@ function draw(container: HTMLElement, mesh: NonNullable<Awaited<ReturnType<typeo
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.zoomToCursor = true;
+  controls.enableZoom = zoom;
   const render = () => renderer.render(scene, camera);
   controls.addEventListener("change", render);
 

@@ -6,6 +6,7 @@ import { requireStaff } from "@/lib/auth";
 import { emailPartnerWelcome } from "@/lib/notify";
 import { MAX_DESCRIPTION, normalizeWebsite } from "@/lib/partner-options";
 import { createClient } from "@/lib/supabase/server";
+import { isTeamSlug } from "@/lib/teams";
 
 // Every action here is admin-only; row-level security and the functions it calls agree.
 
@@ -98,6 +99,46 @@ export async function deleteCompany(formData: FormData) {
   await supabase.from("partner_companies").delete().eq("id", id);
   revalidatePath("/admin/companies");
   redirect("/admin/companies");
+}
+
+// ── Access: teams, end date, VC kind ─────────────────────────────────────
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function endOfDayInAustin(date: string) {
+  const noonUtc = new Date(`${date}T12:00:00Z`);
+  const zone = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", timeZoneName: "longOffset" }).formatToParts(noonUtc).find((p) => p.type === "timeZoneName")?.value;
+  const offset = zone?.match(/[+-]\d{2}:\d{2}/)?.[0] ?? "-06:00";
+  return new Date(`${date}T23:59:59${offset}`).toISOString();
+}
+
+export async function setCompanyAccess(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const teams = formData.getAll("teams").map(String).filter(isTeamSlug);
+  const expires = String(formData.get("expires") ?? "");
+  const kind = formData.get("kind") === "vc" ? "vc" : "company";
+  const limit = Number.parseInt(String(formData.get("limit") ?? "0"), 10);
+  if (!UUID.test(id)) return { status: "error", message: "Something was off with that form. Refresh and try again." };
+  const fieldErrors: Record<string, string> = {};
+  if (teams.length === 0) fieldErrors.teams = "Pick at least one team.";
+  if (expires && !DATE.test(expires)) fieldErrors.expires = "Pick a date, or leave it blank.";
+  if (kind === "vc" && (!Number.isInteger(limit) || limit < 0 || limit > 200)) fieldErrors.limit = "Enter a number from 0 to 200.";
+  if (Object.keys(fieldErrors).length) return { status: "error", message: "Some fields need a fix before we can save.", fieldErrors };
+
+  const supabase = await createClient();
+  // Access ends at the end of that day in Austin (CST or CDT, whichever that date is in).
+  const endsAt = expires ? endOfDayInAustin(expires) : null;
+  const { error } = await supabase.rpc("set_company_access", { p_company: id, p_teams: teams, p_expires_at: endsAt });
+  if (error) return { status: "error", message: "We couldn't save access. Try again in a minute." };
+  const kindResult = await supabase.rpc("set_company_kind", { p_company: id, p_kind: kind, p_limit: kind === "vc" ? limit : 0 });
+  if (kindResult.error) {
+    const known = ["That firm", "A portfolio company"].some((start) => kindResult.error.message.startsWith(start));
+    return { status: "error", message: known ? `${kindResult.error.message}.` : "We couldn't save the Partner's kind. Try again in a minute." };
+  }
+
+  revalidatePath("/admin/companies", "layout");
+  return { status: "saved" };
 }
 
 // ── Recruiters ───────────────────────────────────────────────────────────

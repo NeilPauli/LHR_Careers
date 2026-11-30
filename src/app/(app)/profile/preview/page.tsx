@@ -14,13 +14,13 @@ export default async function ProfilePreviewPage() {
 
   const profile = await loadStudentProfile(viewer.id, viewer.team);
   const view = await previewForPartners(viewer, viewer.team, profile);
-  const { missingForPartners } = readiness(profile.student, profile.skillIds.length, profile.files.length);
+  const { missingForPartners } = readiness(profile.student, profile.skillIds.length, profile.files);
   const hidden = profile.student ? !profile.student.visible : false;
 
   const status = hidden
     ? "Your profile is hidden, so Partners can't find it. This is what they'd see if you showed it."
     : missingForPartners.length
-      ? `Partners can't see your profile until you add your ${joinList(missingForPartners)}. This is what they'll see.`
+      ? `Partners can't see your profile until you add ${joinList(missingForPartners)}. This is what they'll see.`
       : "This is exactly what recruiters at partner companies see.";
 
   return (

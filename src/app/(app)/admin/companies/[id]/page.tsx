@@ -7,7 +7,7 @@ import { STATUS_LABEL } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
 import { StatusForm } from "../../members/member-forms";
 import { deleteCompany, revokeInvite } from "../actions";
-import { CompanyForm, InviteForm } from "../company-forms";
+import { AccessForm, CompanyForm, InviteForm } from "../company-forms";
 
 export const metadata: Metadata = { title: "Company" };
 
@@ -23,12 +23,18 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   if (!UUID.test(id)) notFound();
 
   const supabase = await createClient();
-  const [{ data: company }, tiers, members, invites, jobs] = await Promise.all([
-    supabase.from("partner_companies").select("id, name, website, description, tier_id, active").eq("id", id).maybeSingle(),
+  const [{ data: company }, tiers, members, invites, jobs, scope, portfolio] = await Promise.all([
+    supabase
+      .from("partner_companies")
+      .select("id, name, website, description, tier_id, active, kind, portfolio_limit, access_expires_at, parent:parent_company_id(id, name)")
+      .eq("id", id)
+      .maybeSingle(),
     supabase.from("partner_tiers").select("id, name").order("rank"),
     supabase.from("partner_members").select("user_id, title, created_at, profiles(full_name, email, status)").eq("company_id", id).order("created_at"),
     supabase.from("partner_invites").select("id, email, created_at").eq("company_id", id).is("accepted_at", null).order("created_at"),
     supabase.from("jobs").select("status").eq("company_id", id),
+    supabase.from("partner_company_teams").select("team").eq("company_id", id),
+    supabase.from("partner_companies").select("id, name, active, partner_members(count)").eq("parent_company_id", id).order("created_at"),
   ]);
   if (!company) notFound();
 
@@ -36,7 +42,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   const pending = invites.data ?? [];
   const posts = jobs.data ?? [];
   const open = posts.filter((j) => j.status === "open").length;
-  const deletable = recruiters.length === 0 && posts.length === 0;
+  const children = (portfolio.data ?? []) as unknown as { id: string; name: string; active: boolean; partner_members: { count: number }[] }[];
+  const deletable = recruiters.length === 0 && posts.length === 0 && children.length === 0;
+  const parent = company.parent as unknown as { id: string; name: string } | null;
+  // The end date is stored as the end of that day in Austin; the form shows the day.
+  const expires = company.access_expires_at
+    ? new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date(company.access_expires_at))
+    : null;
 
   return (
     <div className="admin-stack">
@@ -47,6 +59,16 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
       <header className="page-head">
         <h1>{company.name}</h1>
         <p>
+          {company.kind === "vc" && "VC firm · "}
+          {parent && (
+            <>
+              Portfolio company of{" "}
+              <Link className="link" href={`/admin/companies/${parent.id}`}>
+                {parent.name}
+              </Link>
+              {" · "}
+            </>
+          )}
           {recruiters.length} {recruiters.length === 1 ? "recruiter" : "recruiters"} · {open} open {open === 1 ? "post" : "posts"} of {posts.length}
           {posts.length > 0 && (
             <>
@@ -77,7 +99,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                       Joined
                     </th>
                     <th scope="col">
-                      <span className="visually-hidden">Access</span>
+                      <span className="sr-only">Access</span>
                     </th>
                   </tr>
                 </thead>
@@ -144,6 +166,44 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
               tiers={tiers.data ?? []}
             />
           </section>
+
+          <section className="panel profile-section" aria-labelledby="company-access-title">
+            <h2 id="company-access-title">Access</h2>
+            <AccessForm
+              access={{
+                id: company.id,
+                teams: (scope.data ?? []).map((row) => row.team),
+                expires,
+                kind: company.kind as "company" | "vc",
+                limit: company.portfolio_limit,
+                portfolioCount: children.length,
+                isPortfolio: Boolean(parent),
+              }}
+            />
+          </section>
+
+          {(company.kind === "vc" || children.length > 0) && (
+            <section className="panel profile-section" aria-labelledby="company-portfolio-title">
+              <h2 id="company-portfolio-title">Portfolio companies</h2>
+              {children.length === 0 ? (
+                <p className="field-hint">The firm&apos;s recruiters haven&apos;t invited any yet.</p>
+              ) : (
+                <ul className="plain-list">
+                  {children.map((child) => (
+                    <li key={child.id}>
+                      <Link className="link" href={`/admin/companies/${child.id}`}>
+                        {child.name}
+                      </Link>
+                      <span className="cell-secondary">
+                        {(child.partner_members[0]?.count ?? 0) > 0 ? `${child.partner_members[0].count} recruiters` : "Invited, no sign-in yet"}
+                        {!child.active && ", hidden"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
           {deletable && (
             <section className="panel profile-section" aria-labelledby="company-delete-title">

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
+import { emailShowcaseReminder } from "@/lib/notify";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isTeamSlug } from "@/lib/teams";
 
@@ -51,4 +53,24 @@ export async function setAccountStatus(_prev: MemberResult, formData: FormData):
 
   revalidatePath("/admin", "layout");
   return { status: "saved" };
+}
+
+// Emails every student the listing rule would drop (no CAD model, photo or video) who hasn't been
+// reminded yet, once each. Admins only; the database function checks too.
+export async function remindStudentsWithoutWork(): Promise<MemberResult> {
+  const viewer = await requireStaff();
+  if (!viewer.isAdmin) return { status: "error", message: "Only admins can send this." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("students_missing_showcase");
+  if (error) return { status: "error", message: "We couldn't load the list. Try again in a minute." };
+  const due = ((data ?? []) as { user_id: string; email: string; reminded_at: string | null }[]).filter((row) => !row.reminded_at);
+  if (!due.length) return { status: "saved", message: "Everyone on the list has already been reminded." };
+
+  const admin = createAdminClient();
+  for (const row of due) {
+    await emailShowcaseReminder(row.email);
+    await admin.from("showcase_reminders").upsert({ student_id: row.user_id, sent_at: new Date().toISOString() });
+  }
+  revalidatePath("/admin/members");
+  return { status: "saved", message: `Reminded ${due.length} ${due.length === 1 ? "student" : "students"}.` };
 }

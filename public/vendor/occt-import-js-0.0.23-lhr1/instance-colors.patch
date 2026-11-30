@@ -1,0 +1,225 @@
+--- importer-xcaf.cpp.orig	2026-11-28 16:57:16
++++ occt-import-js/src/importer-xcaf.cpp	2026-11-28 17:27:54
+@@ -10,6 +10,12 @@
+ #include <Quantity_Color.hxx>
+ #include <BRep_Tool.hxx>
+ #include <XCAFDoc_DocumentTool.hxx>
++#include <XCAFPrs.hxx>
++#include <XCAFPrs_IndexedDataMapOfShapeStyle.hxx>
++#include <XCAFPrs_Style.hxx>
++#include <NCollection_DataMap.hxx>
++#include <TopTools_ShapeMapHasher.hxx>
++#include <TopLoc_Location.hxx>
+ 
+ static std::string GetLabelNameNoRef (const TDF_Label& label)
+ {
+@@ -94,11 +100,56 @@
+     return shapeTool->GetShape (label, tmpShape) && shapeTool->IsFree (label);
+ }
+ 
++// LHR patch: colours of assembly instances.
++// A component is a reference to a prototype, and XCAF keeps face and solid colours on the
++// prototype's sub-shape labels, so Search () on the located faces of an instance never found them
++// and every instanced part (every KiCad footprint, silkscreen and soldermask layer) came out grey.
++// XCAFPrs::CollectStyleSettings is what OCCT's own viewer uses: it follows references and nested
++// components, carrying locations, and keys each style by the located shape. For every mesh node
++// we collect those styles once and paint each face with its most specific one: its own, then
++// its shell's or solid's, then the part's.
++
++typedef NCollection_DataMap<TopoDS_Shape, Quantity_Color, TopTools_ShapeMapHasher> ShapeColorMap;
++
++static void CollectFaceColors (const TDF_Label& label, const TopoDS_Shape& shape, ShapeColorMap& faceColors, ShapeColorMap& shapeColors)
++{
++    XCAFPrs_IndexedDataMapOfShapeStyle settings;
++    XCAFPrs::CollectStyleSettings (label, TopLoc_Location (), settings);
++
++    // Broad shapes first, so narrower ones overwrite them.
++    for (int type = TopAbs_COMPOUND; type <= TopAbs_FACE; type++) {
++        for (XCAFPrs_IndexedDataMapOfShapeStyle::Iterator it (settings); it.More (); it.Next ()) {
++            const TopoDS_Shape& styled = it.Key ();
++            const XCAFPrs_Style& style = it.Value ();
++            if (styled.IsNull () || styled.ShapeType () != type || !style.IsSetColorSurf ()) {
++                continue;
++            }
++            const Quantity_Color& color = style.GetColorSurf ();
++            shapeColors.Bind (styled, color);
++            for (TopExp_Explorer ex (styled, TopAbs_FACE); ex.More (); ex.Next ()) {
++                faceColors.Bind (ex.Current (), color);
++            }
++        }
++    }
++    (void) shape;
++}
++
++static bool FindColor (const ShapeColorMap& colors, const TopoDS_Shape& shape, Color& color)
++{
++    const Quantity_Color* found = colors.Seek (shape);
++    if (found == nullptr) {
++        return false;
++    }
++    color = Color (found->Red (), found->Green (), found->Blue ());
++    return true;
++}
++
+ class XcafFace : public OcctFace
+ {
+ public:
+-    XcafFace (const TopoDS_Face& face, const Handle (XCAFDoc_ShapeTool)& shapeTool, const Handle (XCAFDoc_ColorTool)& colorTool) :
++    XcafFace (const TopoDS_Face& face, const ShapeColorMap& faceColors, const Handle (XCAFDoc_ShapeTool)& shapeTool, const Handle (XCAFDoc_ColorTool)& colorTool) :
+         OcctFace (face),
++        faceColors (faceColors),
+         shapeTool (shapeTool),
+         colorTool (colorTool)
+     {
+@@ -107,10 +158,14 @@
+ 
+     virtual bool GetColor (Color& color) const override
+     {
++        if (FindColor (faceColors, face, color)) {
++            return true;
++        }
+         return GetShapeColor ((const TopoDS_Shape&) face, shapeTool, colorTool, color);
+     }
+ 
+ private:
++    const ShapeColorMap& faceColors;
+     const Handle (XCAFDoc_ShapeTool)& shapeTool;
+     const Handle (XCAFDoc_ColorTool)& colorTool;
+ };
+@@ -118,9 +173,13 @@
+ class XcafShapeMesh : public Mesh
+ {
+ public:
+-    XcafShapeMesh (const TopoDS_Shape& shape, const Handle (XCAFDoc_ShapeTool)& shapeTool, const Handle (XCAFDoc_ColorTool)& colorTool) :
++    XcafShapeMesh (const TopoDS_Shape& shape, const ShapeColorMap& faceColors, const ShapeColorMap& shapeColors, const bool hasFallbackColor, const Color& fallbackColor, const Handle (XCAFDoc_ShapeTool)& shapeTool, const Handle (XCAFDoc_ColorTool)& colorTool) :
+         Mesh (),
+         shape (shape),
++        faceColors (faceColors),
++        shapeColors (shapeColors),
++        hasFallbackColor (hasFallbackColor),
++        fallbackColor (fallbackColor),
+         shapeTool (shapeTool),
+         colorTool (colorTool)
+     {
+@@ -134,20 +193,31 @@
+ 
+     virtual bool GetColor (Color& color) const override
+     {
+-        return GetShapeColor (shape, shapeTool, colorTool, color);
++        if (FindColor (shapeColors, shape, color) || GetShapeColor (shape, shapeTool, colorTool, color)) {
++            return true;
++        }
++        if (hasFallbackColor) {
++            color = fallbackColor;
++            return true;
++        }
++        return false;
+     }
+ 
+     virtual void EnumerateFaces (const std::function<void (const Face& face)>& onFace) const override
+     {
+         for (TopExp_Explorer ex (shape, TopAbs_FACE); ex.More (); ex.Next ()) {
+             const TopoDS_Face& face = TopoDS::Face (ex.Current ());
+-            XcafFace outputFace (face, shapeTool, colorTool);
++            XcafFace outputFace (face, faceColors, shapeTool, colorTool);
+             onFace (outputFace);
+         }
+     }
+ 
+ private:
+     const TopoDS_Shape& shape;
++    const ShapeColorMap& faceColors;
++    const ShapeColorMap& shapeColors;
++    const bool hasFallbackColor;
++    const Color fallbackColor;
+     const Handle (XCAFDoc_ShapeTool)& shapeTool;
+     const Handle (XCAFDoc_ColorTool)& colorTool;
+ };
+@@ -155,9 +225,12 @@
+ class XcafStandaloneFacesMesh : public Mesh
+ {
+ public:
+-    XcafStandaloneFacesMesh (const TopoDS_Shape& shape, const Handle (XCAFDoc_ShapeTool)& shapeTool, const Handle (XCAFDoc_ColorTool)& colorTool) :
++    XcafStandaloneFacesMesh (const TopoDS_Shape& shape, const ShapeColorMap& faceColors, const bool hasFallbackColor, const Color& fallbackColor, const Handle (XCAFDoc_ShapeTool)& shapeTool, const Handle (XCAFDoc_ColorTool)& colorTool) :
+         Mesh (),
+         shape (shape),
++        faceColors (faceColors),
++        hasFallbackColor (hasFallbackColor),
++        fallbackColor (fallbackColor),
+         shapeTool (shapeTool),
+         colorTool (colorTool)
+     {
+@@ -175,8 +248,12 @@
+         return std::string ();
+     }
+ 
+-    virtual bool GetColor (Color&) const override
++    virtual bool GetColor (Color& color) const override
+     {
++        if (hasFallbackColor) {
++            color = fallbackColor;
++            return true;
++        }
+         return false;
+     }
+ 
+@@ -184,13 +261,16 @@
+     {
+         for (TopExp_Explorer ex (shape, TopAbs_FACE, TopAbs_SHELL); ex.More (); ex.Next ()) {
+             const TopoDS_Face& face = TopoDS::Face (ex.Current ());
+-            XcafFace outputFace (face, shapeTool, colorTool);
++            XcafFace outputFace (face, faceColors, shapeTool, colorTool);
+             onFace (outputFace);
+         }
+     }
+ 
+ private:
+     const TopoDS_Shape& shape;
++    const ShapeColorMap& faceColors;
++    const bool hasFallbackColor;
++    const Color fallbackColor;
+     const Handle (XCAFDoc_ShapeTool)& shapeTool;
+     const Handle (XCAFDoc_ColorTool)& colorTool;
+ };
+@@ -272,28 +352,36 @@
+         }
+ 
+         TopoDS_Shape shape = shapeTool->GetShape (label);
+-        EnumerateShapeMeshes (shape, onMesh);
++
++        ShapeColorMap faceColors;
++        ShapeColorMap shapeColors;
++        CollectFaceColors (label, shape, faceColors, shapeColors);
++
++        Color fallbackColor;
++        bool hasFallbackColor = GetLabelColor (label, shapeTool, colorTool, fallbackColor);
++
++        EnumerateShapeMeshes (shape, faceColors, shapeColors, hasFallbackColor, fallbackColor, onMesh);
+     }
+ 
+ private:
+-    void EnumerateShapeMeshes (const TopoDS_Shape& shape, const std::function<void (const Mesh&)>& onMesh) const
++    void EnumerateShapeMeshes (const TopoDS_Shape& shape, const ShapeColorMap& faceColors, const ShapeColorMap& shapeColors, const bool hasFallbackColor, const Color& fallbackColor, const std::function<void (const Mesh&)>& onMesh) const
+     {
+         // Enumerate solids
+         for (TopExp_Explorer ex (shape, TopAbs_SOLID); ex.More (); ex.Next ()) {
+             const TopoDS_Shape& currentShape = ex.Current ();
+-            XcafShapeMesh outputShapeMesh (currentShape, shapeTool, colorTool);
++            XcafShapeMesh outputShapeMesh (currentShape, faceColors, shapeColors, hasFallbackColor, fallbackColor, shapeTool, colorTool);
+             onMesh (outputShapeMesh);
+         }
+ 
+         // Enumerate shells that are not part of a solid
+         for (TopExp_Explorer ex (shape, TopAbs_SHELL, TopAbs_SOLID); ex.More (); ex.Next ()) {
+             const TopoDS_Shape& currentShape = ex.Current ();
+-            XcafShapeMesh outputShapeMesh (currentShape, shapeTool, colorTool);
++            XcafShapeMesh outputShapeMesh (currentShape, faceColors, shapeColors, hasFallbackColor, fallbackColor, shapeTool, colorTool);
+             onMesh (outputShapeMesh);
+         }
+ 
+         // Create a mesh from faces that are not part of a shell
+-        XcafStandaloneFacesMesh standaloneFacesMesh (shape, shapeTool, colorTool);
++        XcafStandaloneFacesMesh standaloneFacesMesh (shape, faceColors, hasFallbackColor, fallbackColor, shapeTool, colorTool);
+         if (standaloneFacesMesh.HasFaces ()) {
+             onMesh (standaloneFacesMesh);
+         }

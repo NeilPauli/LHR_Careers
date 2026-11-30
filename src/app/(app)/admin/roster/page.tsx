@@ -72,13 +72,13 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
             On the roster <span className="table-head-count num">{error ? "" : total}</span>
           </h2>
           <Form action="/admin/roster" className="table-filter">
-            <label className="visually-hidden" htmlFor="roster-q">
+            <label className="sr-only" htmlFor="roster-q">
               Search emails
             </label>
             <input id="roster-q" name="q" type="search" className="input" defaultValue={q} placeholder="Search emails" />
             {viewer.isAdmin && (
               <>
-                <label className="visually-hidden" htmlFor="roster-team-filter">
+                <label className="sr-only" htmlFor="roster-team-filter">
                   Team
                 </label>
                 <select id="roster-team-filter" name="team" className="input" defaultValue={team}>
@@ -112,7 +112,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
                   Added
                 </th>
                 <th scope="col">
-                  <span className="visually-hidden">Remove</span>
+                  <span className="sr-only">Remove</span>
                 </th>
               </tr>
             </thead>

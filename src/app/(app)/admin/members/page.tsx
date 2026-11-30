@@ -5,6 +5,7 @@ import { requireStaff } from "@/lib/auth";
 import { STATUS_LABEL, profileState, type StudentSummary } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
 import { TEAMS, isTeamSlug, teamName } from "@/lib/teams";
+import { RemindForm } from "./member-forms";
 
 export const metadata: Metadata = { title: "Members" };
 
@@ -37,7 +38,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   // Row-level security limits team leads to their own team.
   let query = supabase
     .from("profiles")
-    .select("id, full_name, email, team, status, is_admin, is_team_lead, students(major, grad_year, visible, resume_path)", { count: "exact" })
+    .select("id, full_name, email, team, status, is_admin, is_team_lead, students(major, grad_year, visible, resume_path, student_files(kind, file_name, preview_path))", { count: "exact" })
     .eq("account_type", "member")
     .order("full_name", { ascending: true, nullsFirst: false })
     .order("email");
@@ -56,6 +57,12 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   const pageHref = (n: number) => `/admin/members?${new URLSearchParams({ ...filters, ...(n > 1 && { page: String(n) }) })}`;
   const filtered = Object.keys(filters).length > 0;
 
+  // Students the listing rule keeps out of the Student directory because they have no work up yet.
+  const missing = viewer.isAdmin
+    ? (((await supabase.rpc("students_missing_showcase")).data ?? []) as { user_id: string; email: string; full_name: string | null; team: string | null; reminded_at: string | null }[])
+    : [];
+  const unreminded = missing.filter((row) => !row.reminded_at).length;
+
   return (
     <div>
       <header className="page-head">
@@ -67,19 +74,47 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         </p>
       </header>
 
+      {missing.length > 0 && (
+        <section className="panel profile-section" aria-labelledby="missing-title">
+          <h2 id="missing-title">Students with no work uploaded</h2>
+          <p className="field-hint">
+            {missing.length} {missing.length === 1 ? "student has" : "students have"} a resume, major and graduation date but no CAD model, photo or video, so
+            Partners can&apos;t find them. {unreminded === 0 ? "Everyone here has been reminded once." : `${unreminded} haven't been reminded yet.`}
+          </p>
+          <details className="missing-list">
+            <summary className="link">Show who</summary>
+            <ul className="plain-list">
+              {missing.map((row) => (
+                <li key={row.user_id}>
+                  <Link href={`/admin/members/${row.user_id}`} className="link-plain">
+                    {row.full_name?.trim() || row.email}
+                  </Link>
+                  <span className="cell-secondary">
+                    {[teamName(row.team), row.reminded_at ? `reminded ${new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(row.reminded_at))}` : null]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+          {unreminded > 0 && <RemindForm count={unreminded} />}
+        </section>
+      )}
+
       <section className="panel table-panel" aria-labelledby="members-title">
         <div className="table-head table-head-wrap">
           <h2 id="members-title">
             {filtered ? "Matching members" : "All members"} <span className="table-head-count num">{error ? "" : total}</span>
           </h2>
           <Form action="/admin/members" className="table-filter">
-            <label className="visually-hidden" htmlFor="members-q">
+            <label className="sr-only" htmlFor="members-q">
               Search names and emails
             </label>
             <input id="members-q" name="q" type="search" className="input" defaultValue={q} placeholder="Search" />
             {viewer.isAdmin && (
               <>
-                <label className="visually-hidden" htmlFor="members-team">
+                <label className="sr-only" htmlFor="members-team">
                   Team
                 </label>
                 <select id="members-team" name="team" className="input" defaultValue={team}>
@@ -92,7 +127,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                 </select>
               </>
             )}
-            <label className="visually-hidden" htmlFor="members-status">
+            <label className="sr-only" htmlFor="members-status">
               Status
             </label>
             <select id="members-status" name="status" className="input" defaultValue={status}>
@@ -103,7 +138,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                 </option>
               ))}
             </select>
-            <label className="visually-hidden" htmlFor="members-role">
+            <label className="sr-only" htmlFor="members-role">
               Role
             </label>
             <select id="members-role" name="role" className="input" defaultValue={role}>

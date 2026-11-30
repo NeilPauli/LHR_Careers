@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { MAX_DESCRIPTION } from "@/lib/partner-options";
-import { addTier, createCompany, invitePartner, renameTier, updateCompany, type FormResult } from "./actions";
+import { TEAMS } from "@/lib/teams";
+import { addTier, createCompany, invitePartner, renameTier, setCompanyAccess, updateCompany, type FormResult } from "./actions";
 
 type Tier = { id: string; name: string };
 
@@ -139,7 +140,7 @@ export function InviteForm({ companyId }: { companyId: string }) {
   return (
     <form onSubmit={onSubmit} className="invite-form" noValidate>
       <input type="hidden" name="companyId" value={companyId} />
-      <label className="visually-hidden" htmlFor="invite-email">
+      <label className="sr-only" htmlFor="invite-email">
         Recruiter&apos;s email
       </label>
       <input id="invite-email" name="email" type="email" className="input" placeholder="recruiter@acme.com" autoComplete="off" />
@@ -159,7 +160,7 @@ export function AddTierForm() {
   const { state, pending, onSubmit } = useSubmit(addTier, true);
   return (
     <form onSubmit={onSubmit} className="invite-form" noValidate>
-      <label className="visually-hidden" htmlFor="tier-name">
+      <label className="sr-only" htmlFor="tier-name">
         New tier name
       </label>
       <input id="tier-name" name="name" className="input" maxLength={40} placeholder="New tier, like Platinum" />
@@ -180,7 +181,7 @@ export function TierName({ tier }: { tier: Tier }) {
   return (
     <form onSubmit={onSubmit} className="tier-name" noValidate>
       <input type="hidden" name="tierId" value={tier.id} />
-      <label className="visually-hidden" htmlFor={`tier-${tier.id}`}>
+      <label className="sr-only" htmlFor={`tier-${tier.id}`}>
         Tier name
       </label>
       <input id={`tier-${tier.id}`} name="name" className="input" maxLength={40} defaultValue={tier.name} />
@@ -192,6 +193,78 @@ export function TierName({ tier }: { tier: Tier }) {
           {state.message}
         </p>
       )}
+    </form>
+  );
+}
+
+type Access = { id: string; teams: string[]; expires: string | null; kind: "company" | "vc"; limit: number; portfolioCount: number; isPortfolio: boolean };
+
+// Which teams' students the company sees, when its access ends, and whether it's a VC firm that
+// invites its own portfolio companies.
+export function AccessForm({ access }: { access: Access }) {
+  const { state, pending, onSubmit, invalid, error } = useSubmit(setCompanyAccess);
+  const [kind, setKind] = useState(access.kind);
+  // No saved scope means every team.
+  const teams = access.teams.length ? access.teams : TEAMS.map((t) => t.slug);
+  return (
+    <form onSubmit={onSubmit} className="profile-section-body" noValidate>
+      <input type="hidden" name="id" value={access.id} />
+      <fieldset className="field">
+        <legend className="field-label">Teams</legend>
+        <p className="field-hint">Recruiters only find students on these teams. Students who apply to the company&apos;s posts are shared either way.</p>
+        <div className="check-group" {...invalid("teams")}>
+          {TEAMS.map((team) => (
+            <label key={team.slug} className="check">
+              <input type="checkbox" name="teams" value={team.slug} defaultChecked={teams.includes(team.slug)} />
+              {team.name}
+            </label>
+          ))}
+        </div>
+        {error("teams")}
+      </fieldset>
+      <div className="field">
+        <label className="field-label" htmlFor="expires">
+          Access ends <span className="field-optional">(optional)</span>
+        </label>
+        <input id="expires" name="expires" type="date" className="input" defaultValue={access.expires ?? ""} {...invalid("expires")} />
+        <p className="field-hint">After this day its recruiters are locked out, as if the company were hidden. Leave blank for no end.</p>
+        {error("expires")}
+      </div>
+      {!access.isPortfolio && (
+        <fieldset className="field">
+          <legend className="field-label">Kind of Partner</legend>
+          <div className="segmented">
+            <label className="segment">
+              <input type="radio" name="kind" value="company" checked={kind === "company"} onChange={() => setKind("company")} />
+              <span>Company</span>
+            </label>
+            <label className="segment">
+              <input type="radio" name="kind" value="vc" checked={kind === "vc"} onChange={() => setKind("vc")} />
+              <span>VC firm</span>
+            </label>
+          </div>
+        </fieldset>
+      )}
+      {kind === "vc" && (
+        <div className="field">
+          <label className="field-label" htmlFor="limit">
+            Portfolio places
+          </label>
+          <input id="limit" name="limit" type="number" min={0} max={200} className="input input-narrow" defaultValue={access.limit} {...invalid("limit")} />
+          <p className="field-hint">
+            How many portfolio companies the firm&apos;s recruiters can invite. {access.portfolioCount} used. Each one starts with this firm&apos;s teams and end date.
+          </p>
+          {error("limit")}
+        </div>
+      )}
+      <div className="member-form-foot">
+        <p role="status" className={state.status === "error" ? "field-error" : "field-hint"}>
+          {state.status === "error" ? state.message : state.status === "saved" ? "Saved." : ""}
+        </p>
+        <SubmitButton pendingLabel="Saving" busy={pending}>
+          Save access
+        </SubmitButton>
+      </div>
     </form>
   );
 }

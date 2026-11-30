@@ -33,7 +33,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   // Row-level security limits team leads to their own team.
   const { data } = await supabase
     .from("profiles")
-    .select("id, full_name, email, team, status, is_admin, is_team_lead, created_at, students(major, grad_year, visible, resume_path, position, subsystems(name))")
+    .select("id, full_name, email, team, status, is_admin, is_team_lead, created_at, students(major, grad_year, visible, resume_path, student_files(kind, file_name, preview_path), position, subsystems(name))")
     .eq("id", id)
     .eq("account_type", "member")
     .maybeSingle();
@@ -62,7 +62,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       </header>
 
       <section className="panel member-facts" aria-labelledby="member-facts-title">
-        <h2 id="member-facts-title" className="visually-hidden">
+        <h2 id="member-facts-title" className="sr-only">
           Details
         </h2>
         <dl className="pv-facts facts-grid">

@@ -207,7 +207,8 @@ export function PortfolioCard({ userId, pieces }: { userId: string; pieces: Port
       </div>
       <p className="section-lede">
         Design reports, drawings, slide decks, test results or a 3D model, and if you like one short video of something you
-        built. Partners see these beside your resume, and can turn your models around in the browser.
+        built. Partners see these beside your resume, and can turn your models around in the browser. Your profile needs at
+        least one CAD model (STEP or STL), photo or video before it shows up in the Student directory.
       </p>
 
       {pieces.length > 0 && (

@@ -67,7 +67,7 @@ export default async function AdminJobsPage({ searchParams }: { searchParams: Pr
             Posts <span className="table-head-count num">{error ? "" : total}</span>
           </h2>
           <Form action="/admin/jobs" className="table-filter">
-            <label className="visually-hidden" htmlFor="jobs-company">
+            <label className="sr-only" htmlFor="jobs-company">
               Company
             </label>
             <select id="jobs-company" name="company" className="input" defaultValue={company}>
@@ -78,7 +78,7 @@ export default async function AdminJobsPage({ searchParams }: { searchParams: Pr
                 </option>
               ))}
             </select>
-            <label className="visually-hidden" htmlFor="jobs-status">
+            <label className="sr-only" htmlFor="jobs-status">
               Status
             </label>
             <select id="jobs-status" name="status" className="input" defaultValue={status}>

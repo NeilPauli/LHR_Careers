@@ -5,25 +5,30 @@ import { NavLink } from "@/components/nav-link";
 
 type NavItem = { href: string; label: string };
 
-function navFor(viewer: Viewer): NavItem[] {
+function navFor(viewer: Viewer, isVc: boolean): NavItem[] {
   if (viewer.status !== "active" || viewer.companyPaused) return [];
   if (viewer.accountType === "partner") {
     return [
       { href: "/partner/students", label: "Student directory" },
+      { href: "/partner/shortlists", label: "Shortlists" },
+      { href: "/partner/calendar", label: "Calendar" },
       { href: "/partner/jobs", label: "Jobs" },
+      ...(isVc ? [{ href: "/partner/portfolio", label: "Portfolio" }] : []),
       { href: "/partner/company", label: "Company page" },
     ];
   }
   const items: NavItem[] = [
     { href: "/profile", label: "My profile" },
+    { href: "/meetings", label: "Meetings" },
     { href: "/jobs", label: "Jobs" },
   ];
   if (viewer.isAdmin || viewer.isTeamLead) items.push({ href: "/admin", label: "Admin" });
   return items;
 }
 
-export function AppShell({ viewer, children }: { viewer: Viewer; children: React.ReactNode }) {
-  const nav = navFor(viewer);
+// isVc: the viewer recruits for a VC Partner, which also brings in its portfolio companies.
+export function AppShell({ viewer, isVc = false, children }: { viewer: Viewer; isVc?: boolean; children: React.ReactNode }) {
+  const nav = navFor(viewer, isVc);
   const name = viewer.fullName ?? viewer.email;
 
   return (

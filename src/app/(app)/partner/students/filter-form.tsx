@@ -4,7 +4,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { useRef } from "react";
 import { termKey, termLabel, type Term } from "@/lib/student-options";
-import { TEAMS } from "@/lib/teams";
+import { TEAMS, type TeamSlug } from "@/lib/teams";
 
 type Props = {
   values: {
@@ -26,13 +26,15 @@ type Props = {
     skills: { id: string; name: string; category: string }[];
   };
   activeCount: number;
+  // The teams this Partner may see; the team filter only offers those.
+  teams: TeamSlug[];
 };
 
 export const FILTER_FORM_ID = "book-filters";
 
 // The resume book's filters. A GET form, so every search is a shareable URL and works without
 // JavaScript; with it, each change applies right away.
-export function FilterForm({ values, options, activeCount }: Props) {
+export function FilterForm({ values, options, activeCount, teams }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const apply = () => form.current?.requestSubmit();
 
@@ -68,7 +70,7 @@ export function FilterForm({ values, options, activeCount }: Props) {
           enterKeyHint="search"
         />
         {/* Enter submits the form; this keeps that true without JavaScript too. */}
-        <button type="submit" className="visually-hidden" tabIndex={-1}>
+        <button type="submit" className="sr-only" tabIndex={-1}>
           Search
         </button>
       </div>
@@ -78,10 +80,11 @@ export function FilterForm({ values, options, activeCount }: Props) {
         U.S. Citizens &amp; Green Card holders only
       </label>
 
+      {teams.length > 1 && (
       <fieldset className="field">
         <legend className="field-label">Team</legend>
         <div className="choice-list">
-          {TEAMS.map((team) => (
+          {TEAMS.filter((team) => teams.includes(team.slug)).map((team) => (
             <label key={team.slug} className="check">
               <input type="checkbox" name="team" value={team.slug} defaultChecked={values.teams.includes(team.slug)} />
               <span className="book-team-dot" data-team={team.slug} aria-hidden="true" />
@@ -90,6 +93,7 @@ export function FilterForm({ values, options, activeCount }: Props) {
           ))}
         </div>
       </fieldset>
+      )}
 
       <div className="field">
         <label className="field-label" htmlFor="book-subsystem">

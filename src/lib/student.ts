@@ -128,24 +128,32 @@ export type Readiness = {
   steps: { label: string; done: boolean }[];
 };
 
-// What Partners need before the profile appears in the resume book, plus what makes it strong.
-export function readiness(student: StudentRow | null, skillCount: number, fileCount: number): Readiness {
+// Partners look at the work, not just the resume: a 3D model, a photo or a video. Mirrors
+// public.has_showcase() in the database, which is what actually lists a profile.
+const SHOWCASE_FILE = /\.(step|stp|stl|png|jpe?g|webp|gif|heic|heif)$/i;
+
+export function isShowcase(piece: PortfolioPiece) {
+  return piece.kind !== "file" || piece.previewUrl !== null || SHOWCASE_FILE.test(piece.fileName);
+}
+
+// What Partners need before the profile appears in the Student directory, plus what makes it strong.
+export function readiness(student: StudentRow | null, skillCount: number, pieces: PortfolioPiece[]): Readiness {
   const s = student;
   const required = [
-    { label: "Resume", done: Boolean(s?.resume_path) },
-    { label: "Major", done: Boolean(s?.major) },
-    { label: "Graduation date", done: Boolean(s?.grad_year && s?.grad_semester) },
+    { label: "Resume", done: Boolean(s?.resume_path), missing: "your resume" },
+    { label: "Major", done: Boolean(s?.major), missing: "your major" },
+    { label: "Graduation date", done: Boolean(s?.grad_year && s?.grad_semester), missing: "your graduation date" },
+    { label: "A CAD model, photo or video", done: pieces.some(isShowcase), missing: "a CAD model, photo or video of your work" },
   ];
   const steps = [
-    ...required,
+    ...required.map(({ label, done }) => ({ label, done })),
     { label: "Subsystem and role", done: Boolean(s?.subsystem_id && s?.position) },
     { label: "Work authorization", done: Boolean(s?.citizenship) },
     { label: "What you built on the car", done: Boolean(s?.technical_focus && s?.project_experience) },
     { label: "Three or more skills", done: skillCount >= 3 },
     { label: "LinkedIn", done: Boolean(s?.linkedin_url) },
-    { label: "Portfolio piece", done: fileCount > 0 },
   ];
-  return { missingForPartners: required.filter((r) => !r.done).map((r) => r.label.toLowerCase()), steps };
+  return { missingForPartners: required.filter((r) => !r.done).map((r) => r.missing), steps };
 }
 
 // ── What a Partner sees ──────────────────────────────────────────────────

@@ -17,6 +17,8 @@ type CompanyRow = {
   website: string | null;
   logo_path: string | null;
   active: boolean;
+  kind: string;
+  parent: { name: string } | null;
   partner_tiers: { name: string; rank: number } | null;
   partner_members: { count: number }[];
   open_jobs: { count: number }[];
@@ -31,7 +33,7 @@ export default async function CompaniesPage() {
   const [{ data, error }, tiers] = await Promise.all([
     supabase
       .from("partner_companies")
-      .select("id, name, website, logo_path, active, partner_tiers(name, rank), partner_members(count), open_jobs:jobs(count), partner_invites(count)")
+      .select("id, name, website, logo_path, active, kind, parent:parent_company_id(name), partner_tiers(name, rank), partner_members(count), open_jobs:jobs(count), partner_invites(count)")
       .eq("open_jobs.status", "open")
       .is("partner_invites.accepted_at", null)
       .order("name"),
@@ -96,7 +98,15 @@ export default async function CompaniesPage() {
                           <Link href={`/admin/companies/${company.id}`} className="link-plain cell-primary">
                             {company.name}
                           </Link>
-                          {company.website && <span className="cell-secondary">{new URL(company.website).hostname.replace(/^www\./, "")}</span>}
+                          {(company.kind === "vc" || company.parent || company.website) && (
+                            <span className="cell-secondary">
+                              {company.kind === "vc"
+                                ? "VC firm"
+                                : company.parent
+                                  ? `Portfolio of ${company.parent.name}`
+                                  : new URL(company.website!).hostname.replace(/^www\./, "")}
+                            </span>
+                          )}
                         </span>
                       </span>
                     </td>

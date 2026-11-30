@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { requireActivePartner } from "@/lib/auth";
+import { companyFor } from "@/lib/partner";
 import {
   PAGE_SIZE,
   activeFilterCount,
@@ -26,8 +27,12 @@ const LOOKING_FOR: Record<string, string> = {
 };
 
 export default async function ResumeBookPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireActivePartner();
-  const filters = parseFilters(await searchParams);
+  const viewer = await requireActivePartner();
+  const [company, params] = await Promise.all([companyFor(viewer.id), searchParams]);
+  const teams = company?.teams ?? TEAMS.map((team) => team.slug);
+  const parsed = parseFilters(params);
+  // A team the company doesn't partner with can't be filtered on (the view already leaves it out).
+  const filters = { ...parsed, teams: parsed.teams.filter((team) => teams.includes(team)) };
   const skills = await skillIndex();
   const [options, results] = await Promise.all([filterOptions(skills), searchResumeBook(filters, skills)]);
 
@@ -51,6 +56,7 @@ export default async function ResumeBookPage({ searchParams }: { searchParams: P
 
       <div className="book">
         <FilterForm
+          teams={teams}
           activeCount={activeCount}
           options={options}
           values={{
@@ -90,7 +96,7 @@ export default async function ResumeBookPage({ searchParams }: { searchParams: P
               {options.total === 0 ? (
                 <>
                   <h3>No profiles yet</h3>
-                  <p>Students appear once they&apos;ve added a resume, major and graduation date and chosen to show their profile.</p>
+                  <p>Students appear once they&apos;ve added a resume, major, graduation date and a CAD model, photo or video, and chosen to show their profile.</p>
                 </>
               ) : (
                 <>

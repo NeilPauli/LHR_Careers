@@ -146,7 +146,7 @@ export function joinApprovedEmail({ team, profileUrl }: { team: string; profileU
     blocks: [
       { p: `Your request to join the ${team} team on LHR Careers was approved.` },
       {
-        p: "Next, build your profile. Once it has your resume, major and graduation date, it appears in the student directory that Longhorn Racing's Partners use to find interns and new hires.",
+        p: "Next, build your profile. Once it has your resume, major, graduation date and at least one CAD model, photo or video of your work, it appears in the student directory that Longhorn Racing's Partners use to find interns and new hires.",
       },
       { button: { label: "Build your profile", href: profileUrl } },
       { note: "You decide whether Partners see your profile, and you can change that at any time." },
@@ -170,14 +170,17 @@ export function joinDeclinedEmail({ team }: { team: string }) {
 
 // ── Partners ────────────────────────────────────────────────────────────────
 
-export function partnerWelcomeEmail({ company, email, invited, signInUrl }: { company: string; email: string; invited: boolean; signInUrl: string }) {
+// `via`: the VC firm that invited one of its portfolio companies.
+export function partnerWelcomeEmail({ company, email, invited, signInUrl, via }: { company: string; email: string; invited: boolean; signInUrl: string; via?: string }) {
   return render({
     subject: invited ? `Your invitation to LHR Careers for ${company}` : `Your LHR Careers access for ${company}`,
     preheader: `Meet the engineers who design, build and race Longhorn Racing's cars.`,
     heading: invited ? `You're invited to LHR Careers` : `Your access is ready`,
     blocks: [
       {
-        p: invited
+        p: via
+          ? `${via}, a Longhorn Racing Partner, has invited you to LHR Careers as a recruiter for ${company}.`
+          : invited
           ? `Longhorn Racing has invited you to LHR Careers as a recruiter for ${company}.`
           : `Your request was approved: you now have recruiter access to LHR Careers for ${company}.`,
       },
@@ -192,7 +195,9 @@ export function partnerWelcomeEmail({ company, email, invited, signInUrl }: { co
       { button: { label: "Sign in to LHR Careers", href: signInUrl } },
       { note: `Sign in with ${email}, using Google or a one-time link we email you. No password needed.` },
     ],
-    reason: invited
+    reason: via
+      ? `You're receiving this because a recruiter at ${via} invited ${email}.`
+      : invited
       ? `You're receiving this because a Longhorn Racing admin invited ${email}.`
       : `You're receiving this because you requested Partner access to LHR Careers.`,
   });
@@ -224,6 +229,147 @@ export function newApplicantEmail({
       { link: { label: "See everyone who applied", href: applicantsUrl } },
     ],
     reason: `You're receiving this because ${jobTitle} is posted on LHR Careers for your company.`,
+  });
+}
+
+export function showcaseReminderEmail({ profileUrl }: { profileUrl: string }) {
+  return render({
+    subject: "Add your work so Partners can still find you",
+    preheader: "Profiles in the Student directory now need a CAD model, photo or video.",
+    heading: "Show Partners what you built",
+    blocks: [
+      { p: "Partners told us they want to see the work, not just the resume. So profiles in the Student directory now need at least one piece of it." },
+      { list: ["A CAD model (STEP or STL) Partners can turn around in the browser", "A photo of a part, board or assembly you made", "A short video, uploaded or linked"] },
+      { p: "Your profile has your resume, major and graduation date, but no work yet, so Partners can't find you until you add one." },
+      { button: { label: "Add your work", href: profileUrl } },
+    ],
+    reason: "You're receiving this because your LHR Careers profile is shared with Partners.",
+  });
+}
+
+// ── Bookings ────────────────────────────────────────────────────────────────
+
+export function bookingInviteEmail({
+  company,
+  recruiter,
+  title,
+  message,
+  minutes,
+  pickUrl,
+  expires,
+}: {
+  company: string;
+  recruiter: string;
+  title: string;
+  message: string | null;
+  minutes: number;
+  pickUrl: string;
+  expires: string;
+}) {
+  return render({
+    subject: `${company} would like to talk: pick a time`,
+    preheader: `${recruiter} invited you to a ${minutes}-minute ${title.toLowerCase()}.`,
+    heading: `${company} would like to talk`,
+    blocks: [
+      { p: `${recruiter} from ${company} found your profile on LHR Careers and would like to meet for a ${minutes}-minute ${title.toLowerCase()}. It's an open offer: book a time if you're interested.` },
+      ...(message ? [{ details: [["Their note", message]] as [string, string][] }] : []),
+      { button: { label: "Pick a time", href: pickUrl } },
+      { note: `The offer stays open until ${expires}. We'll send you both a calendar invite as soon as you pick a time.` },
+    ],
+    reason: "You're receiving this because a Partner recruiter invited you through LHR Careers.",
+  });
+}
+
+type MeetingParts = {
+  title: string;
+  company: string;
+  // The other person, as this recipient sees them.
+  withName: string;
+  when: string;
+  meetingUrl: string | null;
+  meetingNote: string | null;
+  manageUrl: string;
+  manageLabel: string;
+  forStudent: boolean;
+};
+
+function meetingDetails({ withName, when, meetingUrl, meetingNote }: MeetingParts): [string, string][] {
+  return [
+    ["When", when],
+    ["With", withName],
+    ...(meetingUrl ? ([["Meeting link", meetingUrl]] as [string, string][]) : []),
+    ...(meetingNote ? ([["Details", meetingNote]] as [string, string][]) : []),
+  ];
+}
+
+export function bookingConfirmedEmail(parts: MeetingParts & { rescheduled: boolean }) {
+  const { title, company, withName, when, rescheduled, manageUrl, manageLabel, meetingUrl, forStudent } = parts;
+  return render({
+    subject: `${rescheduled ? "Moved" : "Booked"}: ${title} with ${forStudent ? company : withName}, ${when}`,
+    preheader: rescheduled ? `The new time is ${when}. Your calendar invite has been updated.` : `${when}. The calendar invite is attached.`,
+    heading: rescheduled ? "Your meeting has a new time" : "Your meeting is booked",
+    blocks: [
+      {
+        p: rescheduled
+          ? `${forStudent ? "You moved" : `${withName} moved`} your ${title.toLowerCase()} to ${when}. Open the attached invite to update your calendar.`
+          : forStudent
+            ? `You're meeting ${withName} from ${company}. Open the attached invite to add it to your calendar.`
+            : `${withName} picked a time for your ${title.toLowerCase()}. Open the attached invite to add it to your calendar.`,
+      },
+      { details: meetingDetails(parts) },
+      ...(meetingUrl ? [{ button: { label: "Join the meeting", href: meetingUrl } }] : []),
+      { link: { label: manageLabel, href: manageUrl } },
+      { note: "Changes you make in your calendar app don't reach the other person. Use the link above to cancel or change the time." },
+    ],
+    reason: forStudent ? "You're receiving this because you booked a meeting through LHR Careers." : "You're receiving this because a student booked time with you through LHR Careers.",
+  });
+}
+
+export function bookingCancelledEmail(parts: MeetingParts & { cancelledBy: "you" | "them"; reason: string | null }) {
+  const { title, company, withName, when, cancelledBy, reason, forStudent } = parts;
+  return render({
+    subject: `Cancelled: ${title} with ${forStudent ? company : withName}, ${when}`,
+    preheader: "The calendar invite is attached to remove it.",
+    heading: "Your meeting was cancelled",
+    blocks: [
+      { p: `${cancelledBy === "you" ? "You cancelled" : `${withName} cancelled`} your ${title.toLowerCase()} on ${when}. Open the attached invite to remove it from your calendar.` },
+      ...(reason ? [{ details: [["Reason", reason]] as [string, string][] }] : []),
+      ...(forStudent && cancelledBy === "them" ? [{ note: `${company} may invite you again; you'll get a new email if they do.` }] : []),
+    ],
+    reason: "You're receiving this because you had a meeting booked through LHR Careers.",
+  });
+}
+
+// ── Shortlists ──────────────────────────────────────────────────────────────
+
+export function shortlistSharedEmail({
+  sender,
+  company,
+  name,
+  count,
+  url,
+  expires,
+  note,
+}: {
+  sender: string;
+  company: string;
+  name: string;
+  count: number;
+  url: string;
+  expires: string;
+  note: string | null;
+}) {
+  return render({
+    subject: `${sender} shared a shortlist: ${name}`,
+    preheader: `${count} Longhorn Racing ${count === 1 ? "engineer" : "engineers"}, with their resumes, work and notes.`,
+    heading: `${name}`,
+    blocks: [
+      { p: `${sender} at ${company} shared ${count} Longhorn Racing ${count === 1 ? "student" : "students"} with you from LHR Careers, with their resumes, their work on the car and the team's notes.` },
+      ...(note ? [{ details: [["Note", note]] as [string, string][] }] : []),
+      { button: { label: "Open the shortlist", href: url } },
+      { note: `The link works until ${expires} and is only for you. Students' details are shared with ${company} for hiring; please don't pass them on.` },
+    ],
+    reason: `You're receiving this because ${sender} shared a shortlist with this address.`,
   });
 }
 

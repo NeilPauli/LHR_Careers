@@ -33,7 +33,7 @@ export default async function ProfilePage() {
 
   const profile = await loadStudentProfile(viewer.id, team.slug);
   const { student } = profile;
-  const ready = readiness(student, profile.skillIds.length, profile.files.length);
+  const ready = readiness(student, profile.skillIds.length, profile.files);
   const visible = student?.visible ?? true;
   const isNew = !student;
   const subsystem = profile.subsystems.find((s) => s.id === student?.subsystem_id)?.name;
@@ -85,7 +85,7 @@ export default async function ProfilePage() {
                     <CheckIcon done={step.done} />
                     <span>
                       {step.label}
-                      <span className="visually-hidden">{step.done ? ": done" : ": to do"}</span>
+                      <span className="sr-only">{step.done ? ": done" : ": to do"}</span>
                     </span>
                   </li>
                 ))}
@@ -123,7 +123,7 @@ function StatusNotice({ visible, missing }: { visible: boolean; missing: string[
   if (missing.length) {
     return (
       <div className="notice notice-pending">
-        <p>Partners will see your profile once you add your {joinList(missing)}.</p>
+        <p>Partners will see your profile once you add {joinList(missing)}.</p>
       </div>
     );
   }

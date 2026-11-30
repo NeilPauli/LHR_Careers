@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Avatar } from "@/components/avatar";
+import { LandingModel } from "@/components/landing-model";
+import { LandingRacer } from "@/components/landing-racer";
 import { Lockup } from "@/components/lockup";
 import { getViewer, homeFor } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -11,59 +14,68 @@ import "./landing.css";
 export const metadata: Metadata = {
   title: { absolute: "LHR Careers: hire the engineers behind Longhorn Racing" },
   description:
-    "Longhorn Racing's Partners meet the UT Austin students who design, build and race our Solar, Electric and Combustion cars: a student directory, job posts and who applied.",
+    "Longhorn Racing's Partners get a private directory of the UT Austin students who design, build and race our Solar, Electric and Combustion cars.",
 };
 
-// The three stripes of the LHR mark are the three teams. On this page they are the one shape:
-// the hero's bars, the list bullets and the closing mark.
+// The page sells the Student directory to companies. Its proof is the directory itself: a
+// fictional sample profile, built the way real ones are, with a real 3D model a recruiter can turn.
 
-const TEAM_PHOTOS: Record<TeamSlug, { hero: string; heroAlt: string; pick: string; pickAlt: string; line: string }> = {
-  solar: {
-    hero: "/photos/solar-track-blur.jpg",
-    heroAlt: "The Longhorn Racing solar car at speed on track",
-    pick: "/photos/solar-driver.jpg",
-    pickAlt: "A Solar driver smiling in the cockpit under the solar array",
-    line: "A solar car that races across the country on sunlight alone.",
-  },
-  electric: {
-    hero: "/photos/electric-car-track.jpg",
-    heroAlt: "The Longhorn Racing electric car, number 97, on track",
-    pick: "/photos/electric-upright.jpg",
-    pickAlt: "An Electric team member holding a machined upright in the shop",
-    line: "An electric formula car, designed and built every year for Formula SAE.",
-  },
-  combustion: {
-    hero: "/photos/combustion-push.jpg",
-    heroAlt: "The Combustion team pushing their car, number 88, out of the paddock",
-    pick: "/photos/combustion-garage.jpg",
-    pickAlt: "The Combustion team working on their car in the garage",
-    line: "A combustion formula car, built from frame to engine tune for Formula SAE.",
-  },
+const HERO_PHOTOS: Record<TeamSlug, { src: string; position: string }> = {
+  solar: { src: "/photos/solar-track-blur.jpg", position: "50% 55%" },
+  electric: { src: "/photos/electric-car-track.jpg", position: "50% 60%" },
+  combustion: { src: "/photos/combustion-push.jpg", position: "50% 45%" },
 };
 
-type Stats = { students: number; jobs: number };
+// What a Partner can filter and read. `soon` marks what's on the way rather than built.
+const DIRECTORY_FEATURES: { title: string; items: { label: string; soon?: boolean }[] }[] = [
+  {
+    title: "Filter by",
+    items: [{ label: "Team and subsystem" }, { label: "Major" }, { label: "Graduation date" }, { label: "Skills" }, { label: "Work authorization" }, { label: "Experience level", soon: true }],
+  },
+  {
+    title: "See their work",
+    items: [{ label: "Resume" }, { label: "Portfolio and video" }, { label: "Interactive CAD models" }, { label: "Engineering drawings" }],
+  },
+  {
+    title: "Problem-solving",
+    items: [{ label: "What failed", soon: true }, { label: "What I changed", soon: true }, { label: "Test results", soon: true }],
+  },
+  {
+    title: "Availability",
+    items: [{ label: "Internship or full-time" }, { label: "Start date", soon: true }, { label: "Available through", soon: true }],
+  },
+];
+
+// The booking example: a recruiter's week from 10 AM to noon. Minutes count from 10:00; open
+// times run every 30 minutes (a 20-minute call and a 10-minute gap).
+type CalBlock = { at: number; len: number; kind: "open" | "busy" | "booked"; who?: string };
+const CAL_START_HOUR = 10;
+const CAL_HOURS = 2;
+const CAL_DAYS: { day: string; date: number; blocks: CalBlock[] }[] = [
+  { day: "Tue", date: 9, blocks: [{ at: 0, len: 20, kind: "open" }, { at: 30, len: 20, kind: "open" }, { at: 60, len: 50, kind: "busy" }] },
+  {
+    day: "Wed",
+    date: 10,
+    blocks: [{ at: 0, len: 40, kind: "busy" }, { at: 60, len: 20, kind: "booked", who: "Jordan Reyes" }, { at: 90, len: 20, kind: "open" }],
+  },
+  { day: "Thu", date: 11, blocks: [{ at: 0, len: 20, kind: "open" }, { at: 30, len: 80, kind: "busy" }] },
+];
+
+function clock(minutes: number) {
+  const total = CAL_START_HOUR * 60 + minutes;
+  const h = Math.floor(total / 60);
+  return `${((h + 11) % 12) + 1}:${String(total % 60).padStart(2, "0")}`;
+}
+
+type Testimonial ={ id: string; quote: string; name: string; role: string | null; company: string | null };
 
 export default async function Home() {
   const viewer = await getViewer();
   if (viewer) redirect(homeFor(viewer));
 
   const supabase = await createClient();
-  const [stats, subsystems] = await Promise.all([
-    supabase.rpc("landing_stats"),
-    supabase.from("subsystems").select("name, team").eq("active", true).order("sort"),
-  ]);
-  const s = (stats.data as Stats | null) ?? { students: 0, jobs: 0 };
-  const allSubsystems = subsystems.data ?? [];
-
-  // Live figures, skipping any that are still zero so a new site never boasts about nothing.
-  const figures = [
-    { value: s.students, label: s.students === 1 ? "engineer in the student directory" : "engineers in the student directory" },
-    { value: s.jobs, label: s.jobs === 1 ? "job open to members right now" : "jobs open to members right now" },
-    { value: allSubsystems.length, label: "subsystems across three cars" },
-    { value: 3, label: "cars designed, built and raced each year" },
-  ]
-    .filter((f) => f.value > 0)
-    .slice(0, 3);
+  const { data } = await supabase.from("landing_testimonials").select("id, quote, name, role, company").eq("visible", true).order("sort").limit(3);
+  const testimonials = (data as Testimonial[] | null) ?? [];
 
   return (
     <div className="landing">
@@ -72,116 +84,299 @@ export default async function Home() {
           <Lockup height={34} />
         </Link>
         <nav className="l-nav" aria-label="Main">
-          <a href="#partners">For Partners</a>
-          <a href="#members">For members</a>
-          <Link href="/login">Sign in</Link>
+          <a href="#sample" className="l-nav-section">
+            Sample profile
+          </a>
+          <a href="#features" className="l-nav-section">
+            Features
+          </a>
+          {testimonials.length > 0 && (
+            <a href="#testimonials" className="l-nav-section">
+              Testimonials
+            </a>
+          )}
+          <Link href="/login?door=partner">Partner sign in</Link>
         </nav>
       </header>
 
       <main>
         <section className="l-hero" aria-labelledby="hero-title">
           <div className="l-hero-text">
-            <h1 id="hero-title">Hire engineers who race</h1>
+            <h1 id="hero-title">See what our engineers built</h1>
             <p className="l-lede">
-              LHR Careers connects Longhorn Racing&apos;s Partners with the UT Austin students who design, build and race our Solar, Electric and Combustion cars.
+              Longhorn Racing&apos;s Partners get a private directory of our race-car engineers.
             </p>
             <div className="l-actions">
-              <Link href="/partners/request" className="l-button">
-                Request Partner access
-              </Link>
-              <Link href="/login" className="l-link">
-                LHR member? Sign in
+              <a href="#sample" className="l-button">
+                See a sample profile
+              </a>
+              <Link href="/partners/request" className="l-link">
+                Become a Partner
               </Link>
             </div>
           </div>
-          <div className="l-stripes" aria-hidden="true">
+          <div className="l-stripes">
             {TEAMS.map((t, i) => (
-              <div key={t.slug} className="l-stripe" data-team={t.slug} style={{ "--i": i } as React.CSSProperties}>
-                <Image src={TEAM_PHOTOS[t.slug].hero} alt="" fill priority sizes="(max-width: 48rem) 130vw, 60vw" />
-              </div>
+              <figure key={t.slug} className="l-stripe" data-team={t.slug} style={{ "--i": i } as React.CSSProperties}>
+                <Image src={HERO_PHOTOS[t.slug].src} alt={`The Longhorn Racing ${t.name} car`} fill priority sizes="(max-width: 48rem) 130vw, 50vw" style={{ objectPosition: HERO_PHOTOS[t.slug].position }} />
+                <figcaption className="l-chip">{t.name}</figcaption>
+              </figure>
             ))}
           </div>
         </section>
 
-        <section className="l-intro" aria-label="Who's in the student directory">
-          <p className="l-statement l-reveal">Every profile is someone who built a car: the solar array, the chassis, the welds.</p>
-        </section>
-
-        <section className="l-showcase" id="partners" aria-labelledby="partners-title">
-          <div className="l-plate l-reveal">
-            <Image src="/photos/solar-team-flags.jpg" alt="The Solar team gathered around their car at the track" fill sizes="(max-width: 48rem) 100vw, 50vw" />
-          </div>
-          <div className="l-showcase-text">
-            <h2 id="partners-title" className="l-reveal">One student directory, three teams</h2>
-            <p className="l-reveal">
-              Approved Partners browse every finished profile: the resume first, then what the student built on the car, their skills and how to reach them.
-              Filter by team, subsystem, major, graduation date and work authorization.
+        <section className="l-access" aria-labelledby="access-title">
+          <div className="l-access-text">
+            <h2 id="access-title">Three race teams, one private directory</h2>
+            <p>
+              Partnering with LHR opens the Student directory to your hiring team: engineers from our Solar, Electric and Combustion teams, each with the
+              resume, the work and the contact details in one place.
             </p>
-            <ul className="l-bullets l-reveal">
-              <li>Open and download resumes and portfolio work</li>
-              <li>Post jobs, and see how many members viewed and clicked through</li>
-              <li>See who marked that they applied, with their full profile</li>
-              <li>Email students or find them on LinkedIn directly</li>
-            </ul>
-            <div className="l-cells l-reveal">
-              <Link href="/partners/request" className="l-cell l-cell-ink">
-                Request Partner access
-              </Link>
-              <Link href="/login?door=partner" className="l-cell">
-                Partner sign in
-              </Link>
+            <p>
+              Looking for someone who has tested a circuit, machined a part or chased down a failure on the car? Start with the subsystem, then open a profile
+              to see who did the work.
+            </p>
+          </div>
+          <dl className="l-record">
+            <div>
+              <dt>Engineering students on the team</dt>
+              <dd>300+</dd>
             </div>
-          </div>
-        </section>
-
-        <section className="l-teams" id="teams" aria-labelledby="teams-title">
-          <h2 id="teams-title" className="l-teams-title l-reveal">Find the subsystem you hire for</h2>
-          <div className="l-team-grid">
-            {TEAMS.map((t) => (
-              <article key={t.slug} className="l-team l-reveal" data-team={t.slug} aria-labelledby={`team-${t.slug}`}>
-                <div className="l-team-photo">
-                  <Image src={TEAM_PHOTOS[t.slug].pick} alt={TEAM_PHOTOS[t.slug].pickAlt} fill sizes="(max-width: 60rem) 100vw, 33vw" />
-                </div>
-                <h3 id={`team-${t.slug}`} className="l-team-name">
-                  {t.name}
-                </h3>
-                <p className="l-team-line">{TEAM_PHOTOS[t.slug].line}</p>
-                <ul className="l-bullets l-subsystems">
-                  {allSubsystems
-                    .filter((sub) => sub.team === t.slug)
-                    .map((sub) => (
-                      <li key={sub.name}>{sub.name}</li>
-                    ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="l-members" id="members" aria-labelledby="members-title">
-          <div className="l-members-text">
-            <h2 id="members-title">For LHR members</h2>
-            <p className="l-statement l-reveal">One profile with your resume and your work on the car, and jobs posted for you.</p>
-            <div className="l-members-foot l-reveal">
-              <Link href="/login" className="l-button">
-                Member sign in
-              </Link>
+            <div>
+              <dt>The year Formula SAE began here</dt>
+              <dd>1981</dd>
             </div>
-          </div>
-          <div className="l-plate l-members-plate l-reveal">
-            <Image src="/photos/solar-array-bench.jpg" alt="Two Solar members laying out solar cells on the bench" fill sizes="(max-width: 60rem) 100vw, 45vw" />
-          </div>
+          </dl>
         </section>
 
-        {figures.length === 3 && (
-          <section className="l-stats" aria-labelledby="stats-title">
-            <h2 id="stats-title" className="l-stats-title l-reveal">LHR Careers today</h2>
-            {figures.map((f, i) => (
-              <p key={f.label} className={`l-tile l-tile-${i + 1} l-reveal`}>
-                <span className="l-figure">{f.value.toLocaleString("en-US")}</span>
-                <span className="l-caption">{f.label}</span>
+        <section className="l-rank" aria-labelledby="rank-title">
+          <div className="l-rank-inner">
+            <div className="l-rank-head">
+              <h2 id="rank-title">Where our engineers learn</h2>
+              <p>
+                Every member studies at The University of Texas at Austin.
               </p>
+            </div>
+            <dl className="l-rank-data">
+              <div>
+                <dt>Undergraduate engineering</dt>
+                <dd>#11</dd>
+              </div>
+              <div>
+                <dt>Electrical engineering</dt>
+                <dd>#9</dd>
+              </div>
+              <div>
+                <dt>Mechanical engineering</dt>
+                <dd>#10</dd>
+              </div>
+            </dl>
+            <p className="l-rank-note">National undergraduate rankings, U.S. News &amp; World Report, 2026 to 2027.</p>
+          </div>
+        </section>
+
+        <section className="l-sample" id="sample" aria-labelledby="sample-title">
+          <div className="l-sample-head">
+            <h2 id="sample-title">What you&apos;d see in the directory</h2>
+            <p>A fictional student, laid out the way every real profile is: the resume, the work on the car, then how to reach them.</p>
+          </div>
+
+          <ul className="l-fit">
+            {DIRECTORY_FEATURES.map((group) => (
+              <li key={group.title}>
+                <h3>{group.title}</h3>
+                <ul className="l-tags">
+                  {group.items.map((item) => (
+                    <li key={item.label} data-soon={item.soon || undefined}>
+                      {item.label}
+                      {item.soon && <span className="l-soon">, coming soon</span>}
+                    </li>
+                  ))}
+                </ul>
+              </li>
             ))}
+          </ul>
+
+          <article className="l-profile" aria-labelledby="sample-name">
+            <header className="l-profile-head">
+              <Avatar name="Jordan Reyes" url={null} size={64} className="l-avatar l-avatar-lg" />
+              <div>
+                <p className="l-profile-name" id="sample-name">
+                  Jordan Reyes
+                </p>
+                <p className="l-profile-role">Electrical and Computer Engineering, Electric team, Electronics subsystem</p>
+              </div>
+              <span className="l-profile-flag">Fictional sample</span>
+            </header>
+
+            <div className="l-profile-body">
+              <div className="l-resume-pane">
+                <h3>Resume</h3>
+                {/* A picture of the page, not the PDF: visitors see what a profile holds, and opening
+                    or downloading resumes stays with approved Partners. */}
+                <figure className="l-resume-sheet">
+                  <Image
+                    src="/landing/sample-resume.jpg"
+                    alt="Jordan Reyes's fictional one-page resume: education, technical skills, engineering experience on Longhorn Racing Electric, projects and honors."
+                    width={1081}
+                    height={1400}
+                    sizes="(max-width: 48rem) 100vw, 40vw"
+                    loading="lazy"
+                    draggable={false}
+                  />
+                </figure>
+                <p className="l-resume-note">Approved Partners open and download resumes from the directory.</p>
+              </div>
+              <div className="l-model-pane">
+                <h3>IMU breakout board</h3>
+                <p>The student&apos;s own board, exported from KiCad. Partners turn it in the browser.</p>
+                <LandingModel url="/landing/sample-model.mesh.gz" title="IMU breakout board" />
+              </div>
+            </div>
+
+            <footer className="l-contact">
+              <p>Start a conversation with Jordan.</p>
+              <a
+                className="l-contact-action"
+                href="mailto:?subject=Electrical%20engineering%20internship%2C%20Longhorn%20Racing&body=Hi%20Jordan%2C%0A%0A"
+              >
+                Email Jordan
+              </a>
+              <p className="l-contact-note">A sample email draft, with no recipient.</p>
+            </footer>
+          </article>
+        </section>
+
+        <section className="l-features" id="features" aria-labelledby="features-title">
+          <h2 id="features-title">More for your hiring team</h2>
+
+          <div className="l-feature l-feature-wide">
+            <div className="l-feature-text">
+              <h3>Post your own openings</h3>
+              <p>
+                List an internship, co-op or full-time role. Students apply on your company&apos;s careers page, and you see how many viewed, clicked
+                through and marked that they applied.
+              </p>
+            </div>
+            <div className="l-ui" data-ui="">
+              <p className="l-ui-label">Example opening</p>
+              <p className="l-ui-title">Summer Test Intern</p>
+              <p className="l-ui-meta">Internship, summer 2027, Electric and Combustion teams</p>
+              <dl className="l-ui-counts">
+                <div>
+                  <dt>Views</dt>
+                  <dd>48</dd>
+                </div>
+                <div>
+                  <dt>Clicked through</dt>
+                  <dd>21</dd>
+                </div>
+                <div>
+                  <dt>Applied</dt>
+                  <dd>9</dd>
+                </div>
+              </dl>
+              <p className="l-ui-route">Students apply on your company site</p>
+            </div>
+          </div>
+
+          <div className="l-feature-pair">
+            <div className="l-feature">
+              <div className="l-feature-text">
+                <div className="l-feature-head">
+                  <h3>Post times for coffee chats</h3>
+                </div>
+                <p>Post the hours you&apos;re free. Any LHR student can book one, and the invite lands on both calendars.</p>
+              </div>
+              <div className="l-ui" data-ui="">
+                <p className="l-ui-label">20-minute coffee chats, Central time</p>
+                <div className="l-cal" style={{ "--cal-hours": CAL_HOURS } as React.CSSProperties}>
+                  <div className="l-cal-gutter" aria-hidden="true">
+                    {Array.from({ length: CAL_HOURS }, (_, i) => (
+                      <span key={i} style={{ "--at": i * 60 } as React.CSSProperties}>
+                        {((CAL_START_HOUR + i + 11) % 12) + 1} {CAL_START_HOUR + i < 12 ? "AM" : "PM"}
+                      </span>
+                    ))}
+                  </div>
+                  {CAL_DAYS.map((d) => (
+                    <section key={d.day} className="l-cal-day" aria-label={`${d.day} ${d.date}`}>
+                      <h4 className="l-cal-date" aria-hidden="true">
+                        <span>{d.day}</span>
+                        <b>{d.date}</b>
+                      </h4>
+                      <ol className="l-cal-col">
+                        {d.blocks.map((b) => (
+                          <li key={b.at} className="l-cal-block" data-kind={b.kind} style={{ "--at": b.at, "--len": b.len } as React.CSSProperties}>
+                            {b.kind === "booked" ? (
+                              <>
+                                <strong>
+                                  {b.who?.split(" ")[0]}
+                                  <span className="l-cal-wide"> {b.who?.split(" ").slice(1).join(" ")}</span>
+                                </strong>
+                                <span>
+                                  {clock(b.at)}
+                                  <span className="l-cal-wide"> to {clock(b.at + b.len)}</span>
+                                </span>
+                              </>
+                            ) : b.kind === "open" ? (
+                              <span>
+                                {clock(b.at)}
+                                <span className="sr-only"> open</span>
+                              </span>
+                            ) : (
+                              <span>Busy</span>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    </section>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="l-feature">
+              <div className="l-feature-text">
+                <div className="l-feature-head">
+                  <h3>Share a shortlist</h3>
+                </div>
+                <p>Send profiles, their work and your notes to the engineering managers who make the call. They open a private link; no account needed.</p>
+              </div>
+              <div className="l-ui" data-ui="">
+                <p className="l-ui-label">Shortlist for Summer Test Intern</p>
+                <div className="l-ui-person">
+                  <Avatar name="Jordan Reyes" url={null} size={40} className="l-avatar" />
+                  <div>
+                    <p className="l-ui-title">Jordan Reyes</p>
+                    <p className="l-ui-meta">Electrical and Computer Engineering, Electric</p>
+                  </div>
+                </div>
+                <p className="l-ui-note">Ask how Jordan tracked down the motor-controller noise.</p>
+                <p className="l-ui-route">Shared with your test lead</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {testimonials.length > 0 && (
+          <section className="l-voices" id="testimonials" aria-labelledby="voices-title">
+            <div className="l-voices-photo">
+              <Image src="/photos/combustion-push.jpg" alt="Longhorn Racing members pushing their car out of the paddock" fill sizes="(max-width: 60rem) 100vw, 45vw" />
+            </div>
+            <div className="l-voices-text">
+              <h2 id="voices-title">From recruiters who hire here</h2>
+              {testimonials.map((t) => (
+                <figure key={t.id} className="l-quote">
+                  <blockquote>
+                    <p>&ldquo;{t.quote}&rdquo;</p>
+                  </blockquote>
+                  <figcaption>
+                    <strong>{t.name}</strong>
+                    {(t.role || t.company) && <span>{[t.role, t.company].filter(Boolean).join(", ")}</span>}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </section>
         )}
 
@@ -192,37 +387,29 @@ export default async function Home() {
             ))}
           </div>
           <div className="l-cta-text">
-            <h2 id="cta-title" className="l-reveal">Meet our engineers</h2>
-            <Link href="/partners/request" className="l-button l-reveal">
-              Request Partner access
-            </Link>
+            <h2 id="cta-title">Looking for engineering talent?</h2>
+            <p>Partner with Longhorn Racing and open the Student directory to your recruiters.</p>
+            <div className="l-cta-row">
+              <Link href="/partners/request" className="l-button">
+                Become a Partner
+              </Link>
+              <LandingRacer />
+            </div>
           </div>
         </section>
       </main>
 
       <footer className="l-footer">
-        <Lockup height={56} />
-        <div className="l-footer-links">
-          <nav aria-label="Partners">
-            <h2>Partners</h2>
-            <Link href="/partners/request">Request access</Link>
-            <Link href="/login?door=partner">Partner sign in</Link>
-          </nav>
-          <nav aria-label="Members">
-            <h2>LHR members</h2>
-            <Link href="/login">Member sign in</Link>
-            <a href="#members">How it works</a>
-          </nav>
-          <nav aria-label="Longhorn Racing">
-            <h2>Longhorn Racing</h2>
-            <a href="https://longhornracing.org" target="_blank" rel="noopener noreferrer">
-              longhornracing.org
-            </a>
-          </nav>
-        </div>
-        <p className="l-footer-note">
-          Photographs by Longhorn Racing. © {new Date().getFullYear()} Longhorn Racing, The University of Texas at Austin. <Link href="/privacy">Privacy policy</Link>
-        </p>
+        <Lockup height={48} />
+        <nav className="l-footer-links" aria-label="Footer">
+          <a href="https://www.longhornracing.org/" target="_blank" rel="noopener noreferrer">
+            Longhorn Racing
+          </a>
+          <Link href="/login?door=partner">Partner sign in</Link>
+          <Link href="/login">Member sign in</Link>
+          <Link href="/privacy">Privacy</Link>
+        </nav>
+        <p className="l-footer-note">Photographs by Longhorn Racing. © {new Date().getFullYear()} Longhorn Racing, The University of Texas at Austin.</p>
       </footer>
     </div>
   );

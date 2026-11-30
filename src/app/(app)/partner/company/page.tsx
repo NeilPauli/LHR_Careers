@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireActivePartner } from "@/lib/auth";
 import { colleaguesAt, companyFor } from "@/lib/partner";
+import { joinList } from "@/lib/student-options";
+import { teamName } from "@/lib/teams";
 import { CompanyForm } from "./company-form";
 import { LogoCard } from "./logo-card";
 
@@ -48,6 +50,17 @@ export default async function CompanyPage() {
         </div>
 
         <aside className="profile-aside" aria-labelledby="company-preview">
+          <section className="panel profile-section" aria-labelledby="access-title">
+            <h2 id="access-title">Your access</h2>
+            <p className="field-hint">
+              {company.limitedTeams
+                ? `You see students on the ${joinList(company.teams.map((team) => teamName(team) ?? team))} ${company.teams.length === 1 ? "team" : "teams"}, plus anyone who applies to your posts.`
+                : "You see students on all three teams: Solar, Electric and Combustion."}
+              {company.accessEndsAt &&
+                ` Your access runs through ${new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" }).format(new Date(company.accessEndsAt))}.`}
+            </p>
+            <p className="field-hint">To change this, talk to your Longhorn Racing contact.</p>
+          </section>
           <section className="panel company-card">
             <h2 id="company-preview" className="company-card-label">
               What members see

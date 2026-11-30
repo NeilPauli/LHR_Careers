@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 // Public, so Google's OAuth review (and anyone else) can read it without signing in. Keep it in step
 // with what the app actually stores and shares: the resume_book view, the access log and email.ts.
-const UPDATED = "November 17, 2026";
+const UPDATED = "November 28, 2026";
 const CONTACT = "solar@longhornracing.org";
 
 export default function PrivacyPage() {
@@ -57,6 +57,7 @@ export default function PrivacyPage() {
             <li>Your answer to the work authorization question, which can be &ldquo;Prefer not to say&rdquo;</li>
             <li>Your resume, portfolio files and videos, and a profile photo if you upload one</li>
             <li>Which job posts you view, which application links you open, and which jobs you mark as applied to</li>
+            <li>Meetings you book with Partner recruiters: the time, and any reason you give if you cancel</li>
           </ul>
           <h3>Partner recruiters</h3>
           <ul>
@@ -64,6 +65,8 @@ export default function PrivacyPage() {
             <li>Anything your company adds to its company page, such as a logo, website and description</li>
             <li>The job posts you create</li>
             <li>A record of each student resume or portfolio file you open or download</li>
+            <li>Your meeting hours, timezone, meeting link and time off, the meetings you book with students, and the notes you write on shortlists</li>
+            <li>The email addresses of colleagues you share a shortlist with, and when they opened it</li>
           </ul>
           <h3>Everyone</h3>
           <ul>
@@ -77,9 +80,19 @@ export default function PrivacyPage() {
           <h2>Who can see your information</h2>
           <ul>
             <li>
-              <strong>Approved Partner recruiters</strong> can see a member&apos;s profile once it has a resume, a major and a graduation date, and the
+              <strong>Approved Partner recruiters</strong> can see a member&apos;s profile once it has a resume, a major, a graduation date and at least one CAD model, photo or video, and the
               member hasn&apos;t hidden it. That includes the resume, portfolio, contact details (email and LinkedIn), skills, project experience and work
-              authorization answer. GPA is shown only if you choose to show it.
+              authorization answer. GPA is shown only if you choose to show it. A Partner may be limited to some of the three teams, and then sees only
+              those teams&apos; members.
+            </li>
+            <li>
+              <strong>Colleagues a recruiter shares a shortlist with</strong> can see the same profile details, resume and work for the students on that
+              list, through a private link. The link only goes to an address at the recruiter&apos;s own company, expires after 30 days, can be turned off,
+              and stops showing you as soon as you hide your profile. Every resume or file opened from it is recorded like any other Partner access.
+            </li>
+            <li>
+              <strong>When you book a meeting</strong>, the recruiter sees the time you picked, and you both get a calendar invite with each other&apos;s name
+              and email address.
             </li>
             <li>
               <strong>When you mark &ldquo;I applied&rdquo;</strong> on a job post, the recruiters at that company can see your profile on that post&apos;s

@@ -34,6 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <NavLink href="/admin/lists">Lists</NavLink>
             <NavLink href="/admin/access">Resume access</NavLink>
             <NavLink href="/admin/emails">Email</NavLink>
+            <NavLink href="/admin/landing">Landing page</NavLink>
           </>
         )}
       </nav>
@@ -47,7 +48,7 @@ function Waiting({ count }: { count: number | null }) {
   return (
     <span className="tab-count">
       {count}
-      <span className="visually-hidden"> waiting</span>
+      <span className="sr-only"> waiting</span>
     </span>
   );
 }

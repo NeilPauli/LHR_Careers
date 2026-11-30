@@ -85,6 +85,9 @@ export async function saveJob(_prev: JobFormState, formData: FormData): Promise<
   }
 
   const supabase = await createClient();
+  if (parsed.data.target_teams.some((team) => !company.teams.includes(team))) {
+    return { status: "error", message: "Some fields need a fix before we can save.", fieldErrors: { target_teams: "Pick only teams your company partners with." } };
+  }
   const values = { ...parsed.data, ...(intent === "publish" ? { status: "open" as JobStatus } : {}) };
   let jobId = id;
   if (id) {

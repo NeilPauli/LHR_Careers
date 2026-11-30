@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
-const SIGNED_IN_PREFIXES = ["/profile", "/jobs", "/partner", "/admin", "/join", "/pending", "/account"];
+const SIGNED_IN_PREFIXES = ["/profile", "/jobs", "/partner", "/admin", "/join", "/pending", "/account", "/meetings"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

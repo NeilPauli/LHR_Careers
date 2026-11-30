@@ -39,12 +39,14 @@ export async function setApplied(jobId: string, applied: boolean): Promise<Appli
 
   // Applications hang off the student profile, so make sure it exists.
   await supabase.from("students").upsert({ user_id: viewer.id }, { onConflict: "user_id", ignoreDuplicates: true });
-  const { error } = await supabase
+  const { data: inserted, error } = await supabase
     .from("job_applications")
-    .upsert({ job_id: jobId, student_id: viewer.id }, { onConflict: "job_id,student_id", ignoreDuplicates: true });
+    .upsert({ job_id: jobId, student_id: viewer.id }, { onConflict: "job_id,student_id", ignoreDuplicates: true })
+    .select("job_id");
   if (error) return { error: "We couldn't mark that. The post may have closed; refresh and try again." };
 
-  await notifyRecruiters(jobId, viewer);
+  // Only a new application emails the recruiter; a second click (or a retry) doesn't.
+  if (inserted?.length) await notifyRecruiters(jobId, viewer);
   revalidatePath(`/jobs/${jobId}`);
   revalidatePath("/jobs");
   return { error: null };

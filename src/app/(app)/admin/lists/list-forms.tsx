@@ -60,7 +60,7 @@ export function AddSubsystemForm({ team, teamName }: { team: string; teamName: s
   return (
     <form onSubmit={onSubmit} className="invite-form" noValidate>
       <input type="hidden" name="team" value={team} />
-      <label className="visually-hidden" htmlFor={`subsystem-${team}`}>
+      <label className="sr-only" htmlFor={`subsystem-${team}`}>
         New {teamName} subsystem
       </label>
       <input id={`subsystem-${team}`} name="name" className="input" maxLength={60} placeholder="New subsystem" />

@@ -5,7 +5,8 @@
 // u32 group count, then per colour group: f32 r, g, b, u32 vertex count, u32 index count,
 // f32 positions[vertices * 3], u32 indices[count].
 
-const OCCT = "/vendor/occt-import-js-0.0.23/";
+// Patched for assembly colours; see its README.md.
+const OCCT = "/vendor/occt-import-js-0.0.23-lhr1/";
 const SIMPLIFIER = "/vendor/meshoptimizer-1.3.0/meshopt_simplifier.js";
 const DEFAULT_COLOR = [0.62, 0.65, 0.69];
 // Enough detail to read a part or a board, and still quick to open on a recruiter's laptop.
@@ -52,7 +53,7 @@ async function readStep(bytes) {
     const remaps = new Map();
 
     for (const face of faces) {
-      const color = face.color || mesh.color || DEFAULT_COLOR;
+      const color = face.color ? toSrgb(face.color) : mesh.color ? toSrgb(mesh.color) : DEFAULT_COLOR;
       const key = color.map((c) => Math.round(c * 255)).join(",");
       let group = groups.get(key);
       if (!group) groups.set(key, (group = { color, positions: [], indices: [] }));
@@ -71,6 +72,11 @@ async function readStep(bytes) {
   }
 
   return { flat: false, groups: [...groups.values()].filter((group) => group.indices.length > 0) };
+}
+
+// OpenCascade hands colours back in linear RGB; the preview format, like the file, is sRGB.
+function toSrgb(color) {
+  return color.map((c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055));
 }
 
 function readStl(bytes) {

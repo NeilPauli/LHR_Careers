@@ -381,9 +381,16 @@ export async function openStudentFile(
 
   // As the Partner: the view only returns students they're allowed to see.
   const supabase = await createClient();
-  const { data: allowed } = await supabase.from("resume_book").select("user_id, full_name, email").eq("user_id", studentId).maybeSingle();
+  const { data: allowed } = await supabase.from("resume_book").select("user_id").eq("user_id", studentId).maybeSingle();
   if (!allowed) return null;
+  return signStudentFile(studentId, kind, fileId, { partnerUserId: partner.userId });
+}
 
+// Who an access is logged against: a signed-in recruiter, or a shortlist link (and its company).
+export type AccessBy = { partnerUserId: string } | { shareId: string; companyId: string };
+
+// Logs the access, then signs a short-lived URL. Callers have already decided the student is visible.
+export async function signStudentFile(studentId: string, kind: AccessKind, fileId: string | undefined, by: AccessBy): Promise<string | null> {
   const admin = createAdminClient();
   let bucket: string;
   let path: string | null;
@@ -402,42 +409,47 @@ export async function openStudentFile(
     path = kind === "portfolio_view" ? file.preview_path : file.path;
     if (kind === "portfolio_download") downloadName = file.file_name;
   } else {
-    const { data: student } = await admin.from("students").select("resume_path").eq("user_id", studentId).maybeSingle();
+    const { data: student } = await admin.from("students").select("resume_path, profiles(full_name, email)").eq("user_id", studentId).maybeSingle();
+    const who = student?.profiles as unknown as { full_name: string | null; email: string } | null;
     bucket = "resumes";
     path = student?.resume_path ?? null;
-    const name = (allowed.full_name?.trim() || allowed.email.split("@")[0]).replace(/[^\w]+/g, "-").replace(/^-|-$/g, "");
+    const name = (who?.full_name?.trim() || who?.email.split("@")[0] || "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "");
     if (kind === "resume_download") downloadName = `${name || "Student"}-Resume.pdf`;
   }
   if (!path) return null;
 
   // Access is only granted once it's on the record.
-  await logAccess(partner.userId, studentId, kind, fileId ?? null);
+  await logAccess(by, studentId, kind, fileId ?? null);
   const { data: signed } = await admin.storage
     .from(bucket)
     .createSignedUrl(path, SIGNED_URL_SECONDS, downloadName ? { download: downloadName } : undefined);
   return signed?.signedUrl ?? null;
 }
 
-async function logAccess(partnerUserId: string, studentId: string, kind: AccessKind, fileId: string | null) {
+async function logAccess(by: AccessBy, studentId: string, kind: AccessKind, fileId: string | null) {
   const admin = createAdminClient();
-  const { data: member } = await admin.from("partner_members").select("company_id").eq("user_id", partnerUserId).maybeSingle();
+  const viaShare = "shareId" in by;
+  const companyId = viaShare
+    ? by.companyId
+    : ((await admin.from("partner_members").select("company_id").eq("user_id", by.partnerUserId).maybeSingle()).data?.company_id ?? null);
 
   // A recruiter scrolling back to a resume they just opened is one look, not two.
   const since = new Date(Date.now() - LOG_DEDUPE_MINUTES * 60 * 1000).toISOString();
   let recent = admin
     .from("resume_access_log")
     .select("id", { count: "exact", head: true })
-    .eq("partner_user_id", partnerUserId)
     .eq("student_id", studentId)
     .eq("kind", kind)
     .gte("created_at", since);
+  recent = viaShare ? recent.eq("shortlist_share_id", by.shareId) : recent.eq("partner_user_id", by.partnerUserId);
   recent = fileId ? recent.eq("file_id", fileId) : recent.is("file_id", null);
   const { count } = await recent;
   if (count) return;
 
   const { error } = await admin.from("resume_access_log").insert({
-    partner_user_id: partnerUserId,
-    company_id: member?.company_id ?? null,
+    partner_user_id: viaShare ? null : by.partnerUserId,
+    shortlist_share_id: viaShare ? by.shareId : null,
+    company_id: companyId,
     student_id: studentId,
     kind,
     file_id: fileId,

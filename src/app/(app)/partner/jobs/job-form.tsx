@@ -6,7 +6,7 @@ import { CompanyLogo } from "@/components/job-view";
 import { SubmitButton } from "@/components/submit-button";
 import { formatDeadline, JOB_TYPES, jobTypeLabel, MAX_DESCRIPTION, MAX_LOCATION, MAX_TITLE, whereLine, type JobStatus } from "@/lib/job-options";
 import type { JobCompany } from "@/lib/jobs";
-import { TEAMS } from "@/lib/teams";
+import { TEAMS, type TeamSlug } from "@/lib/teams";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { saveJob, type JobFormState } from "./actions";
 
@@ -38,7 +38,7 @@ function readPreview(form: HTMLFormElement): Preview {
   };
 }
 
-export function JobForm({ job, today, company }: { job: JobDraft; today: string; company: JobCompany }) {
+export function JobForm({ job, today, company }: { job: JobDraft; today: string; company: JobCompany & { teams: TeamSlug[]; limitedTeams: boolean } }) {
   const [state, setState] = useState<JobFormState>({ status: "idle" });
   const [saving, startSaving] = useTransition();
   const [intent, setIntent] = useState<string | null>(null);
@@ -195,9 +195,13 @@ export function JobForm({ job, today, company }: { job: JobDraft; today: string;
             <legend className="field-label">
               Teams <span className="field-optional">(optional)</span>
             </legend>
-            <p className="field-hint">Leave these blank to post for every team. Students can still see posts for other teams.</p>
+            <p className="field-hint">
+              {company.limitedTeams
+                ? "Leave these blank to post for every team you partner with. Every Longhorn Racing member can still see the post."
+                : "Leave these blank to post for every team. Students can still see posts for other teams."}
+            </p>
             <div className="choice-list">
-              {TEAMS.map((team) => (
+              {TEAMS.filter((team) => company.teams.includes(team.slug) || job.teams.includes(team.slug)).map((team) => (
                 <label key={team.slug} className="check">
                   <input type="checkbox" name="target_teams" value={team.slug} defaultChecked={job.teams.includes(team.slug)} />
                   <span className="book-team-dot" data-team={team.slug} aria-hidden="true" />
@@ -205,6 +209,7 @@ export function JobForm({ job, today, company }: { job: JobDraft; today: string;
                 </label>
               ))}
             </div>
+            {error("target_teams")}
           </fieldset>
         </section>
 

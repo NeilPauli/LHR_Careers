@@ -116,11 +116,11 @@ export default async function EmailLogPage({ searchParams }: { searchParams: Pro
             {filtered ? "Matching emails" : "All emails"} <span className="table-head-count num">{error ? "" : total}</span>
           </h2>
           <Form action="/admin/emails" className="table-filter">
-            <label className="visually-hidden" htmlFor="emails-q">
+            <label className="sr-only" htmlFor="emails-q">
               Search recipients and subjects
             </label>
             <input id="emails-q" name="q" type="search" className="input" defaultValue={q} placeholder="Search" />
-            <label className="visually-hidden" htmlFor="emails-kind">
+            <label className="sr-only" htmlFor="emails-kind">
               Email
             </label>
             <select id="emails-kind" name="kind" className="input" defaultValue={kind}>
@@ -131,7 +131,7 @@ export default async function EmailLogPage({ searchParams }: { searchParams: Pro
                 </option>
               ))}
             </select>
-            <label className="visually-hidden" htmlFor="emails-show">
+            <label className="sr-only" htmlFor="emails-show">
               Show
             </label>
             <select id="emails-show" name="show" className="input" defaultValue={show}>

@@ -43,7 +43,7 @@ export function FileDrop({
         id={id}
         type="file"
         accept={accept}
-        className="visually-hidden"
+        className="sr-only"
         disabled={busy}
         aria-describedby={`${id}-hint`}
         onChange={(event) => {

@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Cloudflare build output (npm run preview / docker:preview):
     ".open-next/**",
     ".wrangler/**",
+    // Third-party builds served as-is (the patched occt-import-js):
+    "public/vendor/**",
   ]),
 ]);
 

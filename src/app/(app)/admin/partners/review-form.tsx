@@ -18,7 +18,7 @@ export function ReviewForm({ requestId, companyName, companies, match }: Props) 
   return (
     <form action={action} className="review-form">
       <input type="hidden" name="requestId" value={requestId} />
-      <label className="visually-hidden" htmlFor={`company-${requestId}`}>
+      <label className="sr-only" htmlFor={`company-${requestId}`}>
         Company for this recruiter
       </label>
       <select id={`company-${requestId}`} name="company" className="input" defaultValue={match ?? "new"}>

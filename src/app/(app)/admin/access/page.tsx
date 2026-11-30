@@ -26,6 +26,7 @@ type LogRow = {
   company: { name: string } | null;
   student: { team: string; profiles: { full_name: string | null; email: string } | null } | null;
   file: { file_name: string } | null;
+  share: { email: string } | null;
 };
 
 export default async function AccessLogPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -41,7 +42,7 @@ export default async function AccessLogPage({ searchParams }: { searchParams: Pr
   let query = supabase
     .from("resume_access_log")
     .select(
-      "id, kind, created_at, partner:profiles!resume_access_log_partner_user_id_fkey(full_name, email), company:partner_companies(name), student:students(team, profiles(full_name, email)), file:student_files(file_name)",
+      "id, kind, created_at, partner:profiles!resume_access_log_partner_user_id_fkey(full_name, email), company:partner_companies(name), student:students(team, profiles(full_name, email)), file:student_files(file_name), share:shortlist_shares(email)",
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
@@ -62,14 +63,14 @@ export default async function AccessLogPage({ searchParams }: { searchParams: Pr
     <div>
       <header className="page-head">
         <h1>Resume access</h1>
-        <p>Every time a Partner recruiter opens or downloads a student&apos;s resume or portfolio file. Repeat views within ten minutes count once.</p>
+        <p>Every time a Partner recruiter, or a colleague they shared a shortlist with, opens or downloads a student&apos;s resume or portfolio file. Repeat views within ten minutes count once.</p>
       </header>
 
       <section className="panel table-panel" aria-labelledby="log-title">
         <div className="table-head">
           <h2 id="log-title">Activity</h2>
           <Form action="/admin/access" className="table-filter">
-            <label className="visually-hidden" htmlFor="log-company">
+            <label className="sr-only" htmlFor="log-company">
               Company
             </label>
             <select id="log-company" name="company" className="input" defaultValue={company}>
@@ -108,8 +109,12 @@ export default async function AccessLogPage({ searchParams }: { searchParams: Pr
               {rows.map((row) => (
                 <tr key={row.id}>
                   <td>
-                    <span className="cell-primary">{row.partner?.full_name ?? row.partner?.email ?? "Deleted account"}</span>
-                    <span className="cell-secondary">{[row.company?.name, row.partner?.full_name ? row.partner.email : null].filter(Boolean).join(" · ")}</span>
+                    <span className="cell-primary">{row.share ? row.share.email : (row.partner?.full_name ?? row.partner?.email ?? "Deleted account")}</span>
+                    <span className="cell-secondary">
+                      {row.share
+                        ? `${row.company?.name ?? "A Partner"}, from a shared shortlist`
+                        : [row.company?.name, row.partner?.full_name ? row.partner.email : null].filter(Boolean).join(", ")}
+                    </span>
                   </td>
                   <td>
                     <span className="cell-primary">{row.student?.profiles?.full_name ?? row.student?.profiles?.email}</span>

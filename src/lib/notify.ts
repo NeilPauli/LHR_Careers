@@ -1,6 +1,6 @@
 import "server-only";
 import { sendEmail } from "@/lib/email";
-import { joinApprovedEmail, joinDeclinedEmail, newApplicantEmail, partnerWelcomeEmail } from "@/lib/email-templates";
+import { joinApprovedEmail, joinDeclinedEmail, newApplicantEmail, partnerWelcomeEmail, showcaseReminderEmail } from "@/lib/email-templates";
 import { publicEnv } from "@/lib/env";
 import { teamName } from "@/lib/teams";
 
@@ -16,12 +16,17 @@ export async function emailJoinDecision(to: string, approved: boolean, team: str
 }
 
 // Sent when an admin invites a recruiter, or approves a request from the public form.
-export async function emailPartnerWelcome(to: string, company: string, reason: "invited" | "approved") {
+export async function emailPartnerWelcome(to: string, company: string, reason: "invited" | "approved", via?: string) {
   await sendEmail(
     to,
     reason === "invited" ? "partner_invited" : "partner_approved",
-    partnerWelcomeEmail({ company, email: to, invited: reason === "invited", signInUrl: `${publicEnv.siteUrl}/login?door=partner` }),
+    partnerWelcomeEmail({ company, email: to, invited: reason === "invited", signInUrl: `${publicEnv.siteUrl}/login?door=partner`, via }),
   );
+}
+
+// Sent once to students whose profile has no CAD model, photo or video under the listing rule.
+export async function emailShowcaseReminder(to: string) {
+  await sendEmail(to, "showcase_reminder", showcaseReminderEmail({ profileUrl: `${publicEnv.siteUrl}/profile` }));
 }
 
 // Sent to a recruiter when a student marks "I applied" on their post.

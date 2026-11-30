@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { TEAMS } from "@/lib/teams";
-import { setAccountStatus, setMemberRole, type MemberResult } from "./actions";
+import { remindStudentsWithoutWork, setAccountStatus, setMemberRole, type MemberResult } from "./actions";
 
 type Member = { id: string; team: string | null; isAdmin: boolean; isTeamLead: boolean };
 
@@ -68,6 +68,20 @@ export function StatusForm({ userId, paused }: { userId: string; paused: boolean
           {state.message}
         </p>
       )}
+    </form>
+  );
+}
+
+export function RemindForm({ count }: { count: number }) {
+  const [state, action] = useActionState<MemberResult, FormData>(remindStudentsWithoutWork, { status: "idle" });
+  return (
+    <form action={action} className="member-form-foot">
+      <p role="status" className={state.status === "error" ? "field-error" : "field-hint"}>
+        {state.message ?? ""}
+      </p>
+      <SubmitButton pendingLabel="Sending">
+        Remind {count} {count === 1 ? "student" : "students"}
+      </SubmitButton>
     </form>
   );
 }
