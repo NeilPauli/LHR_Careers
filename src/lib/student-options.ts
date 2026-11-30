@@ -46,6 +46,16 @@ export function termIndex(term: Term) {
   return term.year * 3 + GRAD_SEMESTERS.findIndex((s) => s.value === term.semester);
 }
 
+export const GRAD_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
+
+// "May 2027". Profiles saved before months existed fall back to their semester, "Spring 2027".
+export function graduationLabel(year: number | null | undefined, month: number | null | undefined, semester?: string | null) {
+  if (!year) return null;
+  if (month && month >= 1 && month <= 12) return `${GRAD_MONTHS[month - 1]} ${year}`;
+  const term = GRAD_SEMESTERS.find((s) => s.value === semester)?.label;
+  return term ? `${term} ${year}` : null;
+}
+
 // Last year through five years out: everyone currently on a team.
 export function gradYears(now = new Date()) {
   const year = now.getFullYear();

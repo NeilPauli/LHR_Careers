@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { requireActivePartner } from "@/lib/auth";
 import { STATUS_LABEL, todayInAustin } from "@/lib/job-options";
 import { loadApplicants, loadJob, statsFor } from "@/lib/jobs";
-import { GRAD_SEMESTERS } from "@/lib/student-options";
+import { graduationLabel } from "@/lib/student-options";
 import { teamName } from "@/lib/teams";
 import { deleteDraft, setJobStatus } from "../actions";
 
@@ -109,7 +109,7 @@ export default async function PartnerJobPage({ params }: { params: Promise<{ id:
                       {person.major ?? <span className="text-[var(--color-muted)]">Not set</span>}
                       {person.gradYear && (
                         <span className="cell-secondary">
-                          Graduates {GRAD_SEMESTERS.find((g) => g.value === person.gradSemester)?.label} {person.gradYear}
+                          Graduates {graduationLabel(person.gradYear, person.gradMonth, person.gradSemester)}
                         </span>
                       )}
                     </td>

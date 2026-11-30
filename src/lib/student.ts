@@ -8,6 +8,7 @@ export type StudentRow = {
   major: string | null;
   grad_year: number | null;
   grad_semester: GradSemester | null;
+  grad_month: number | null;
   gpa: number | null;
   gpa_visible: boolean;
   career_interest: CareerInterest | null;
@@ -53,7 +54,7 @@ export async function loadStudentProfile(userId: string, team: string): Promise<
     supabase
       .from("students")
       .select(
-        "subsystem_id, position, major, grad_year, grad_semester, gpa, gpa_visible, career_interest, technical_focus, project_experience, citizenship, linkedin_url, github_url, portfolio_url, resume_path, resume_updated_at, visible, photo_path",
+        "subsystem_id, position, major, grad_year, grad_semester, grad_month, gpa, gpa_visible, career_interest, technical_focus, project_experience, citizenship, linkedin_url, github_url, portfolio_url, resume_path, resume_updated_at, visible, photo_path",
       )
       .eq("user_id", userId)
       .maybeSingle(),
@@ -142,7 +143,7 @@ export function readiness(student: StudentRow | null, skillCount: number, pieces
   const required = [
     { label: "Resume", done: Boolean(s?.resume_path), missing: "your resume" },
     { label: "Major", done: Boolean(s?.major), missing: "your major" },
-    { label: "Graduation date", done: Boolean(s?.grad_year && s?.grad_semester), missing: "your graduation date" },
+    { label: "Graduation date", done: Boolean(s?.grad_year && (s?.grad_month || s?.grad_semester)), missing: "your graduation date" },
     { label: "A CAD model, photo or video", done: pieces.some(isShowcase), missing: "a CAD model, photo or video of your work" },
   ];
   const steps = [
@@ -168,6 +169,7 @@ export type PartnerView = {
   position: string | null;
   major: string | null;
   gradSemester: GradSemester | null;
+  gradMonth: number | null;
   gradYear: number | null;
   gpa: number | null;
   careerInterest: CareerInterest | null;
@@ -207,6 +209,7 @@ export async function previewForPartners(
     position: s?.position ?? null,
     major: s?.major ?? null,
     gradSemester: s?.grad_semester ?? null,
+    gradMonth: s?.grad_month ?? null,
     gradYear: s?.grad_year ?? null,
     gpa: s?.gpa_visible ? s.gpa : null,
     careerInterest: s?.career_interest ?? null,

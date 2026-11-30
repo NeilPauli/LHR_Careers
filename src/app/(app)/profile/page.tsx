@@ -58,6 +58,18 @@ export default async function ProfilePage() {
         </p>
       </header>
 
+      {visible && ready.missingForPartners.length > 0 && (
+        <section className="listing-banner" role="status" aria-labelledby="listing-banner-title">
+          <h2 id="listing-banner-title">Partners can&apos;t see your profile yet</h2>
+          <p>You&apos;re not in the student directory until you add:</p>
+          <ul>
+            {ready.missingForPartners.map((item) => (
+              <li key={item}>{item[0].toUpperCase() + item.slice(1)}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="profile-grid">
         <aside className="profile-aside" aria-label="Profile status">
           <div className="panel profile-status">
@@ -123,7 +135,7 @@ function StatusNotice({ visible, missing }: { visible: boolean; missing: string[
   if (missing.length) {
     return (
       <div className="notice notice-pending">
-        <p>Partners will see your profile once you add {joinList(missing)}.</p>
+        <p>Not in the student directory yet. Add {joinList(missing)}.</p>
       </div>
     );
   }

@@ -2,7 +2,7 @@ import "server-only";
 import { publicEnv } from "@/lib/env";
 import { signStudentFile, type AccessKind } from "@/lib/resume-book";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { termLabel, videoLink, type GradSemester } from "@/lib/student-options";
+import { graduationLabel, videoLink, type GradSemester } from "@/lib/student-options";
 import type { TeamSlug } from "@/lib/teams";
 
 // Shared shortlists: a link for one colleague at the sharer's company, without an account. The
@@ -123,7 +123,8 @@ async function canSee(companyId: string, studentId: string) {
 
 // ── The students on a shared list ────────────────────────────────────────
 
-export type SharedFile = { id: string; name: string; kind: "file" | "video" | "video_link"; href: string };
+// previewHref: a CAD model's 3D preview, opened in the viewer on the page.
+export type SharedFile = { id: string; name: string; kind: "file" | "video" | "video_link"; href: string; previewHref: string | null };
 
 export type SharedStudent = {
   id: string;
@@ -153,9 +154,9 @@ export async function sharedStudents(share: OpenShare, token: string): Promise<{
   const [{ data: rows }, { data: files }, { data: skills }] = await Promise.all([
     admin
       .from("students")
-      .select("user_id, team, position, major, grad_year, grad_semester, technical_focus, resume_path, subsystems(name), profiles(full_name, email)")
+      .select("user_id, team, position, major, grad_year, grad_semester, grad_month, technical_focus, resume_path, subsystems(name), profiles(full_name, email)")
       .in("user_id", ids),
-    admin.from("student_files").select("id, student_id, kind, file_name, url, created_at").in("student_id", ids).order("created_at"),
+    admin.from("student_files").select("id, student_id, kind, file_name, url, preview_path, created_at").in("student_id", ids).order("created_at"),
     admin.from("student_skills").select("student_id, skills(name)").in("student_id", ids),
   ]);
 
@@ -168,6 +169,7 @@ export async function sharedStudents(share: OpenShare, token: string): Promise<{
       major: string | null;
       grad_year: number | null;
       grad_semester: GradSemester | null;
+      grad_month: number | null;
       technical_focus: string | null;
       resume_path: string | null;
       subsystems: { name: string } | null;
@@ -187,7 +189,7 @@ export async function sharedStudents(share: OpenShare, token: string): Promise<{
         subsystem: row.subsystems?.name ?? null,
         position: row.position,
         major: row.major,
-        graduation: row.grad_year && row.grad_semester ? termLabel({ year: row.grad_year, semester: row.grad_semester }) : null,
+        graduation: graduationLabel(row.grad_year, row.grad_month, row.grad_semester),
         focus: row.technical_focus,
         skills: ((skills ?? []) as unknown as { student_id: string; skills: { name: string } | null }[])
           .filter((s) => s.student_id === row.user_id && s.skills)
@@ -196,8 +198,10 @@ export async function sharedStudents(share: OpenShare, token: string): Promise<{
         note: entry.note,
         resumeHref: row.resume_path ? `${base}&student=${row.user_id}&what=resume` : null,
         files: mine.flatMap((file): SharedFile[] => {
-          if (file.kind === "video_link") return file.url && videoLink(file.url) ? [{ id: file.id, name: file.file_name, kind: "video_link", href: file.url }] : [];
-          return [{ id: file.id, name: file.file_name, kind: file.kind, href: `${base}&student=${row.user_id}&what=${file.kind}&file=${file.id}` }];
+          if (file.kind === "video_link") return file.url && videoLink(file.url) ? [{ id: file.id, name: file.file_name, kind: "video_link", href: file.url, previewHref: null }] : [];
+          const href = `${base}&student=${row.user_id}&what=${file.kind}&file=${file.id}`;
+          const previewHref = file.kind === "file" && file.preview_path ? `${base}&student=${row.user_id}&what=model&file=${file.id}` : null;
+          return [{ id: file.id, name: file.file_name, kind: file.kind, href, previewHref }];
         }),
       },
     ];
@@ -214,6 +218,8 @@ export async function openSharedFile(share: OpenShare, studentId: string, what: 
 
   if (what === "resume") return signStudentFile(studentId, download ? "resume_download" : "resume_view", undefined, by);
   if (what === "file" && fileId) return signStudentFile(studentId, "portfolio_download" satisfies AccessKind, fileId, by);
+  // The 3D viewer fetches the model's preview mesh; logged as a view, like on a Partner's own page.
+  if (what === "model" && fileId) return signStudentFile(studentId, "portfolio_view", fileId, by);
   if (what === "video" && fileId) {
     const admin = createAdminClient();
     const { data: file } = await admin.from("student_files").select("path").eq("id", fileId).eq("student_id", studentId).eq("kind", "video").maybeSingle();

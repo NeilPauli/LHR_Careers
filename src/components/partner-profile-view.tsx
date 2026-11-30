@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Avatar } from "@/components/avatar";
 import { ModelPreviewButton } from "@/components/model-preview-button";
 import type { PartnerView } from "@/lib/student";
-import { CAREER_INTEREST, CITIZENSHIP, GRAD_SEMESTERS, formatBytes, formatDuration } from "@/lib/student-options";
+import { CAREER_INTEREST, CITIZENSHIP, formatBytes, formatDuration, graduationLabel } from "@/lib/student-options";
 import { TEAMS } from "@/lib/teams";
 
 const LOOKING_FOR: Record<string, string> = {
@@ -15,7 +15,6 @@ const LOOKING_FOR: Record<string, string> = {
 // sections Partners won't see yet say so, instead of silently disappearing.
 export function PartnerProfileView({ profile, preview = false }: { profile: PartnerView; preview?: boolean }) {
   const team = TEAMS.find((t) => t.slug === profile.team);
-  const semester = GRAD_SEMESTERS.find((s) => s.value === profile.gradSemester)?.label;
   const citizenship =
     profile.citizenship === "prefer_not_to_say"
       ? "Not shared"
@@ -27,7 +26,7 @@ export function PartnerProfileView({ profile, preview = false }: { profile: Part
 
   const facts = [
     { term: "Major", value: profile.major },
-    { term: "Graduates", value: semester && profile.gradYear ? `${semester} ${profile.gradYear}` : null },
+    { term: "Graduates", value: graduationLabel(profile.gradYear, profile.gradMonth, profile.gradSemester) },
     { term: "Looking for", value: lookingFor },
     { term: "Work authorization", value: citizenship },
     { term: "GPA", value: profile.gpa !== null ? profile.gpa.toFixed(2) : null },

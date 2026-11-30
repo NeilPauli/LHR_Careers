@@ -16,6 +16,13 @@ const KINDS: Record<string, string> = {
   partner_invited: "Partner invite",
   partner_approved: "Partner access approved",
   new_applicant: "New applicant",
+  showcase_reminder: "Showcase reminder",
+  booking_invite: "Meeting invitation",
+  booking_confirmed: "Meeting booked",
+  booking_updated: "Meeting moved",
+  booking_cancelled: "Meeting cancelled",
+  shortlist_shared: "Shortlist shared",
+  partner_request: "Partner request",
 };
 
 const STATUS: Record<string, string> = {

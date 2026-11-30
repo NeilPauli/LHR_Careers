@@ -6,7 +6,7 @@ import { emailNewApplicant } from "@/lib/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { recordJobEvent } from "@/lib/jobs";
 import { createClient } from "@/lib/supabase/server";
-import { termLabel, type GradSemester } from "@/lib/student-options";
+import { graduationLabel } from "@/lib/student-options";
 import { teamName } from "@/lib/teams";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -67,10 +67,11 @@ async function notifyRecruiters(jobId: string, student: { id: string; email: str
   if (!to.length) return;
 
   // The details a recruiter looks for first. The student just applied, so sharing them is expected.
-  const { data: profile } = await admin.from("students").select("major, grad_year, grad_semester, technical_focus").eq("user_id", student.id).maybeSingle();
+  const { data: profile } = await admin.from("students").select("major, grad_year, grad_semester, grad_month, technical_focus").eq("user_id", student.id).maybeSingle();
   const details: [string, string][] = [];
   if (profile?.major) details.push(["Major", profile.major]);
-  if (profile?.grad_year && profile.grad_semester) details.push(["Graduates", termLabel({ year: profile.grad_year, semester: profile.grad_semester as GradSemester })]);
+  const graduates = graduationLabel(profile?.grad_year, profile?.grad_month, profile?.grad_semester);
+  if (graduates) details.push(["Graduates", graduates]);
   if (profile?.technical_focus) details.push(["Focus", profile.technical_focus]);
 
   const name = student.fullName?.trim() || student.email;

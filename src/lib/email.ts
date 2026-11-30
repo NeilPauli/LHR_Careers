@@ -21,13 +21,16 @@ export type EmailKind =
   | "booking_confirmed"
   | "booking_updated"
   | "booking_cancelled"
-  | "shortlist_shared";
+  | "shortlist_shared"
+  | "partner_request";
 
 // A calendar invite rides along as an .ics attachment typed text/calendar with its METHOD, which
 // Gmail and Outlook show as a meeting with Add to calendar.
 export type EmailAttachment = { filename: string; content: string; contentType: string };
 
 // Booking emails come from the calendar organizer's address, so mail apps match updates to the event.
+// Where new Partner access requests are announced, so someone sees them without opening the admin pages.
+export const PARTNER_REQUESTS_ADDRESS = process.env.PARTNER_REQUESTS_EMAIL || "contact@longhornracing.org";
 export const BOOKINGS_ADDRESS = process.env.BOOKINGS_EMAIL || "bookings@lhrsolar.org";
 
 // Transactional email through Resend, one recipient per send so each gets its own row in the email
@@ -37,7 +40,7 @@ export async function sendEmail(
   to: string,
   kind: EmailKind,
   { subject, html, text }: RenderedEmail,
-  options: { attachments?: EmailAttachment[]; fromBookings?: boolean } = {},
+  options: { attachments?: EmailAttachment[]; fromBookings?: boolean; replyTo?: string } = {},
 ) {
   const key = process.env.RESEND_API_KEY;
   const from = options.fromBookings ? `LHR Careers <${BOOKINGS_ADDRESS}>` : process.env.EMAIL_FROM;
@@ -58,7 +61,7 @@ export async function sendEmail(
       subject,
       html,
       text,
-      replyTo: process.env.EMAIL_REPLY_TO || undefined,
+      replyTo: options.replyTo || process.env.EMAIL_REPLY_TO || undefined,
       attachments: [
         { filename: "lhr-careers.png", content: EMAIL_LOGO_PNG, contentId: LOGO_CID },
         ...(options.attachments ?? []).map((file) => ({ filename: file.filename, content: Buffer.from(file.content, "utf8"), contentType: file.contentType })),

@@ -373,6 +373,45 @@ export function shortlistSharedEmail({
   });
 }
 
+export function partnerRequestEmail({
+  fullName,
+  email,
+  title,
+  company,
+  website,
+  message,
+  reviewUrl,
+}: {
+  fullName: string;
+  email: string;
+  title: string | null;
+  company: string;
+  website: string | null;
+  message: string | null;
+  reviewUrl: string;
+}) {
+  const details: [string, string][] = [
+    ["Name", fullName],
+    ["Email", email],
+    ...(title ? [["Title", title] as [string, string]] : []),
+    ["Company", company],
+    ...(website ? [["Website", website] as [string, string]] : []),
+    ...(message ? [["Message", message] as [string, string]] : []),
+  ];
+  return render({
+    subject: `Partner access request: ${company}`,
+    preheader: `${fullName} at ${company} asked for access to the student directory.`,
+    heading: "New Partner access request",
+    blocks: [
+      { p: `${fullName} at ${company} asked for access to LHR Careers. An admin approves or declines it on the Partners page.` },
+      { details },
+      { button: { label: "Review the request", href: reviewUrl } },
+      { note: "Reply to this email to write to them directly." },
+    ],
+    reason: "You're receiving this because this address gets LHR Careers Partner requests.",
+  });
+}
+
 // ── Sign-in (sent by Supabase Auth) ─────────────────────────────────────────
 
 // The magic-link and confirm-signup email. Supabase fills in the {{ … }} values, so this is rendered

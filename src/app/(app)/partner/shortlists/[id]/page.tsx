@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SubmitButton } from "@/components/submit-button";
 import { requireActivePartner } from "@/lib/auth";
-import { termLabel, type GradSemester } from "@/lib/student-options";
+import { graduationLabel, type GradSemester } from "@/lib/student-options";
 import { createClient } from "@/lib/supabase/server";
 import { teamName } from "@/lib/teams";
 import { deleteShortlist, removeFromShortlist, revokeShare } from "../actions";
@@ -15,7 +15,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
 
 type Entry = { student_id: string; note: string | null; added_at: string };
-type Book = { user_id: string; full_name: string | null; email: string; team: string | null; subsystem_name: string | null; major: string | null; grad_year: number | null; grad_semester: GradSemester | null };
+type Book = { user_id: string; full_name: string | null; email: string; team: string | null; subsystem_name: string | null; major: string | null; grad_year: number | null; grad_semester: GradSemester | null; grad_month: number | null };
 type Share = { id: string; email: string; created_at: string; expires_at: string; revoked_at: string | null; last_viewed_at: string | null; view_count: number };
 
 async function loadList(id: string) {
@@ -46,7 +46,7 @@ export default async function ShortlistPage({ params }: Props) {
   const { data: bookRows } = entries.length
     ? await supabase
         .from("resume_book")
-        .select("user_id, full_name, email, team, subsystem_name, major, grad_year, grad_semester")
+        .select("user_id, full_name, email, team, subsystem_name, major, grad_year, grad_semester, grad_month")
         .in(
           "user_id",
           entries.map((e) => e.student_id),
@@ -102,7 +102,7 @@ export default async function ShortlistPage({ params }: Props) {
                           )}
                           <span className="cell-secondary">
                             {row
-                              ? [teamName(row.team), row.subsystem_name, row.major, row.grad_year && row.grad_semester ? `graduates ${termLabel({ year: row.grad_year, semester: row.grad_semester })}` : null]
+                              ? [teamName(row.team), row.subsystem_name, row.major, graduationLabel(row.grad_year, row.grad_month, row.grad_semester) ? `graduates ${graduationLabel(row.grad_year, row.grad_month, row.grad_semester)}` : null]
                                   .filter(Boolean)
                                   .join(", ")
                               : "They hid their profile or left the directory, so shared links leave them out."}

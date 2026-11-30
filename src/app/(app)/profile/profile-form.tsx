@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import type { Skill, StudentRow, Subsystem } from "@/lib/student";
-import { CAREER_INTEREST, CITIZENSHIP, GRAD_SEMESTERS, MAX_SKILLS, MAX_WORDS, countWords, gradYears } from "@/lib/student-options";
+import { CAREER_INTEREST, CITIZENSHIP, GRAD_MONTHS, MAX_SKILLS, MAX_WORDS, countWords, gradYears } from "@/lib/student-options";
 import { saveProfile, type ProfileState } from "./actions";
 
 type Props = {
@@ -80,11 +80,11 @@ export function ProfileForm({ fullName, email, student, subsystems, skills, skil
           <fieldset className="field">
             <legend className="field-label">Graduation</legend>
             <div className="field-pair">
-              <select name="grad_semester" aria-label="Graduation semester" className="input" defaultValue={s?.grad_semester ?? ""}>
-                <option value="">Semester</option>
-                {GRAD_SEMESTERS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
+              <select name="grad_month" aria-label="Graduation month" className="input" defaultValue={s?.grad_month ?? ""}>
+                <option value="">Month</option>
+                {GRAD_MONTHS.map((month, i) => (
+                  <option key={month} value={i + 1}>
+                    {month}
                   </option>
                 ))}
               </select>

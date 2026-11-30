@@ -14,7 +14,7 @@ import {
   skillIndex,
   type BookCard,
 } from "@/lib/resume-book";
-import { GRAD_SEMESTERS, termKey } from "@/lib/student-options";
+import { graduationLabel, termKey } from "@/lib/student-options";
 import { TEAMS } from "@/lib/teams";
 import { FilterForm, SortSelect } from "./filter-form";
 
@@ -155,8 +155,8 @@ const SHOWN_SKILLS = 6;
 function StudentCard({ card, query, picked }: { card: BookCard; query: string; picked: string[] }) {
   const team = TEAMS.find((t) => t.slug === card.team);
   const href = `/partner/students/${card.id}${query ? `?${query}` : ""}`;
-  const semester = GRAD_SEMESTERS.find((s) => s.value === card.gradSemester)?.label;
-  const facts = [card.major, semester && card.gradYear ? `Graduates ${semester} ${card.gradYear}` : null, card.careerInterest && LOOKING_FOR[card.careerInterest]].filter(Boolean);
+  const graduates = graduationLabel(card.gradYear, card.gradMonth, card.gradSemester);
+  const facts = [card.major, graduates ? `Graduates ${graduates}` : null, card.careerInterest && LOOKING_FOR[card.careerInterest]].filter(Boolean);
   const roleLine = [card.position, card.subsystem].filter(Boolean).join(" · ");
 
   // Skills the Partner filtered on come first, so the match is visible at a glance.

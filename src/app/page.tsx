@@ -37,10 +37,6 @@ const DIRECTORY_FEATURES: { title: string; items: { label: string; soon?: boolea
     items: [{ label: "Resume" }, { label: "Portfolio and video" }, { label: "Interactive CAD models" }, { label: "Engineering drawings" }],
   },
   {
-    title: "Problem-solving",
-    items: [{ label: "What failed", soon: true }, { label: "What I changed", soon: true }, { label: "Test results", soon: true }],
-  },
-  {
     title: "Availability",
     items: [{ label: "Internship or full-time" }, { label: "Start date", soon: true }, { label: "Available through", soon: true }],
   },

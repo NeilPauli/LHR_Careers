@@ -2,6 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { PARTNER_REQUESTS_ADDRESS, sendEmail } from "@/lib/email";
+import { partnerRequestEmail } from "@/lib/email-templates";
+import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 const https = z
@@ -63,6 +66,22 @@ export async function submitPartnerRequest(_prev: PartnerRequestState, formData:
   if (error) {
     return { status: "error", message: "We couldn't send your request. Try again in a minute.", fieldErrors: {} };
   }
+
+  // The request is saved either way; a failed email shows on the admin Email page.
+  await sendEmail(
+    PARTNER_REQUESTS_ADDRESS,
+    "partner_request",
+    partnerRequestEmail({
+      fullName: values.fullName,
+      email: values.email,
+      title: values.title || null,
+      company: values.companyName,
+      website: values.companyWebsite || null,
+      message: values.message || null,
+      reviewUrl: `${publicEnv.siteUrl}/admin/partners`,
+    }),
+    { replyTo: values.email },
+  );
 
   revalidatePath("/pending");
   return { status: "sent" };

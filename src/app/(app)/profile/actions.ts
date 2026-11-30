@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/server";
 import {
   CAREER_INTEREST,
   CITIZENSHIP,
-  GRAD_SEMESTERS,
   MAX_FILE_BYTES,
   MAX_MODEL_BYTES,
   MAX_MODEL_PREVIEW_BYTES,
@@ -80,7 +79,10 @@ const profileSchema = z
     subsystem_id: z.string().transform((value) => value || null),
     position: text(80, "Your role"),
     major: text(120, "Major"),
-    grad_semester: choice(GRAD_SEMESTERS),
+    grad_month: z
+      .string()
+      .transform((value) => (value ? Number(value) : null))
+      .refine((value) => value === null || (Number.isInteger(value) && value >= 1 && value <= 12), "Pick a month."),
     grad_year: z
       .string()
       .transform((value) => (value ? Number(value) : null))
@@ -108,8 +110,8 @@ const profileSchema = z
     skills: z.array(z.uuid()).max(MAX_SKILLS, `Pick at most ${MAX_SKILLS} skills.`),
   })
   .superRefine((value, ctx) => {
-    if ((value.grad_year === null) !== (value.grad_semester === null)) {
-      ctx.addIssue({ code: "custom", path: ["grad_year"], message: "Pick both the semester and the year." });
+    if ((value.grad_year === null) !== (value.grad_month === null)) {
+      ctx.addIssue({ code: "custom", path: ["grad_year"], message: "Pick both the month and the year." });
     }
   });
 
@@ -121,7 +123,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
     subsystem_id: String(formData.get("subsystem_id") ?? ""),
     position: String(formData.get("position") ?? ""),
     major: String(formData.get("major") ?? ""),
-    grad_semester: String(formData.get("grad_semester") ?? ""),
+    grad_month: String(formData.get("grad_month") ?? ""),
     grad_year: String(formData.get("grad_year") ?? ""),
     gpa: String(formData.get("gpa") ?? ""),
     gpa_visible: formData.get("gpa_visible") === "on",

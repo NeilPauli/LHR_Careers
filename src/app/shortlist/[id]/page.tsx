@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lockup } from "@/components/lockup";
+import { ModelPreviewButton } from "@/components/model-preview-button";
 import { openShare, recordShareView, sharedStudents } from "@/lib/shortlists";
 import { teamName } from "@/lib/teams";
 
@@ -113,10 +114,14 @@ export default async function SharedShortlistPage({ params, searchParams }: Prop
                     {student.files.map((file) => (
                       <li key={file.id}>
                         <span>{file.name}</span>
-                        <a className="link" href={file.href} target="_blank" rel="noopener noreferrer">
-                          {FILE_LABEL[file.kind]}
-                          <span className="sr-only"> {file.name}</span>
-                        </a>
+                        {file.previewHref ? (
+                          <ModelPreviewButton url={file.previewHref} fileName={file.name} downloadUrl={file.href} />
+                        ) : (
+                          <a className="link" href={file.href} target="_blank" rel="noopener noreferrer">
+                            {FILE_LABEL[file.kind]}
+                            <span className="sr-only"> {file.name}</span>
+                          </a>
+                        )}
                       </li>
                     ))}
                   </ul>

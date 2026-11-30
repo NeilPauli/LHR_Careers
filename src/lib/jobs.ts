@@ -87,7 +87,7 @@ export async function recordJobEvent(jobId: string, userId: string, kind: "view"
 
 export type BoardFilters = { q: string; type: JobType | ""; mine: boolean };
 
-export async function loadBoard(filters: BoardFilters, team: string | null, today: string) {
+export async function loadBoard(filters: BoardFilters, team: string | null, today: string, studentId: string) {
   const supabase = await createClient();
   let query = supabase
     .from("jobs")
@@ -101,7 +101,10 @@ export async function loadBoard(filters: BoardFilters, team: string | null, toda
   if (filters.type) query = query.eq("job_type", filters.type);
   if (filters.mine && team) query = query.or(`target_teams.eq.{},target_teams.cs.{${team}}`);
 
-  const [{ data, error }, applied] = await Promise.all([query, supabase.from("job_applications").select("job_id")]);
+  const [{ data, error }, applied] = await Promise.all([query, // Only this student's own marks: admins can read everyone's, which once showed another
+    // student's application as "Applied" on an admin's board.
+    supabase.from("job_applications").select("job_id").eq("student_id", studentId),
+  ]);
   return {
     jobs: ((data ?? []) as unknown as JobRow[]).map(toJob),
     applied: new Set(((applied.data ?? []) as { job_id: string }[]).map((a) => a.job_id)),
@@ -145,6 +148,7 @@ export type Applicant = {
   team: string;
   major: string | null;
   gradSemester: string | null;
+  gradMonth: number | null;
   gradYear: number | null;
   appliedAt: string;
 };
@@ -163,13 +167,13 @@ export async function loadApplicants(jobId: string): Promise<Applicant[]> {
 
   const { data: people } = await supabase
     .from("resume_book")
-    .select("user_id, full_name, email, team, major, grad_year, grad_semester")
+    .select("user_id, full_name, email, team, major, grad_year, grad_semester, grad_month")
     .in(
       "user_id",
       rows.map((r) => r.student_id),
     );
   const byId = new Map(
-    ((people ?? []) as { user_id: string; full_name: string | null; email: string; team: string; major: string | null; grad_year: number | null; grad_semester: string | null }[]).map(
+    ((people ?? []) as { user_id: string; full_name: string | null; email: string; team: string; major: string | null; grad_year: number | null; grad_semester: string | null; grad_month: number | null }[]).map(
       (p) => [p.user_id, p],
     ),
   );
@@ -184,6 +188,7 @@ export async function loadApplicants(jobId: string): Promise<Applicant[]> {
         team: p.team,
         major: p.major,
         gradSemester: p.grad_semester,
+        gradMonth: p.grad_month,
         gradYear: p.grad_year,
         appliedAt: mark.created_at,
       },

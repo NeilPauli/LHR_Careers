@@ -22,7 +22,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     mine: one(params.mine) === "1",
   };
   const today = todayInAustin();
-  const { jobs, applied, error } = await loadBoard(filters, viewer.team, today);
+  const { jobs, applied, error } = await loadBoard(filters, viewer.team, today, viewer.id);
   const filtered = Boolean(filters.q || filters.type || filters.mine);
   const myTeam = teamName(viewer.team);
 

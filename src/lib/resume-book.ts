@@ -104,6 +104,7 @@ export type BookCard = {
   position: string | null;
   major: string | null;
   gradSemester: GradSemester | null;
+  gradMonth: number | null;
   gradYear: number | null;
   careerInterest: CareerInterest | null;
   technicalFocus: string | null;
@@ -123,6 +124,7 @@ type BookRow = {
   major: string | null;
   grad_year: number | null;
   grad_semester: GradSemester | null;
+  grad_month: number | null;
   career_interest: CareerInterest | null;
   technical_focus: string | null;
   skill_ids: string[];
@@ -138,7 +140,7 @@ export async function searchResumeBook(filters: Filters, skills: SkillIndex): Pr
   let query = supabase
     .from("resume_book")
     .select(
-      "user_id, full_name, email, avatar_url, team, subsystem_name, position, major, grad_year, grad_semester, career_interest, technical_focus, skill_ids, skill_names, has_photo",
+      "user_id, full_name, email, avatar_url, team, subsystem_name, position, major, grad_year, grad_semester, grad_month, career_interest, technical_focus, skill_ids, skill_names, has_photo",
       { count: "exact" },
     )
     // The view also returns students who applied to this Partner's jobs; the list is only the book.
@@ -162,7 +164,7 @@ export async function searchResumeBook(filters: Filters, skills: SkillIndex): Pr
 
   query =
     filters.sort === "graduation"
-      ? query.order("grad_year").order("grad_semester").order("full_name")
+      ? query.order("grad_year").order("grad_month", { nullsFirst: false }).order("grad_semester").order("full_name")
       : query.order("updated_at", { ascending: false }).order("user_id");
 
   const start = (filters.page - 1) * PAGE_SIZE;
@@ -184,6 +186,7 @@ export async function searchResumeBook(filters: Filters, skills: SkillIndex): Pr
       position: row.position,
       major: row.major,
       gradSemester: row.grad_semester,
+      gradMonth: row.grad_month,
       gradYear: row.grad_year,
       careerInterest: row.career_interest,
       technicalFocus: row.technical_focus,
@@ -233,6 +236,7 @@ export async function filterOptions(skills: SkillIndex): Promise<FilterOptions> 
     major: string | null;
     grad_year: number | null;
     grad_semester: GradSemester | null;
+  grad_month: number | null;
     skill_ids: string[];
   }[];
 
@@ -286,7 +290,7 @@ export const loadBookStudent = cache(async (studentId: string): Promise<PartnerV
   const { data } = await supabase
     .from("resume_book")
     .select(
-      "user_id, full_name, email, avatar_url, team, subsystem_name, position, major, grad_year, grad_semester, gpa, career_interest, citizenship, technical_focus, project_experience, linkedin_url, github_url, portfolio_url, skill_names, has_photo, has_resume",
+      "user_id, full_name, email, avatar_url, team, subsystem_name, position, major, grad_year, grad_semester, grad_month, gpa, career_interest, citizenship, technical_focus, project_experience, linkedin_url, github_url, portfolio_url, skill_names, has_photo, has_resume",
     )
     .eq("user_id", studentId)
     .maybeSingle();
@@ -326,6 +330,7 @@ export const loadBookStudent = cache(async (studentId: string): Promise<PartnerV
     position: row.position,
     major: row.major,
     gradSemester: row.grad_semester,
+    gradMonth: row.grad_month,
     gradYear: row.grad_year,
     gpa: row.gpa === null ? null : Number(row.gpa),
     careerInterest: row.career_interest,
