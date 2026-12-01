@@ -27,6 +27,9 @@ export function makeModelPreview(file: File, format: ModelFormat): Promise<{ pre
 // Fetches a preview, reporting progress when the size is known.
 export async function loadModelMesh(url: string, onProgress: (fraction: number) => void, signal: AbortSignal): Promise<ModelMesh | null> {
   const response = await fetch(url, { signal, cache: "no-store" });
+  // Storage links are signed when the page renders and last an hour, so a page left open
+  // longer holds a dead link. Storage refuses those with a 400 or 403.
+  if (response.status === 400 || response.status === 401 || response.status === 403) throw new LinkExpired();
   if (!response.ok || !response.body) return null;
 
   const total = Number(response.headers.get("content-length")) || 0;
@@ -55,6 +58,13 @@ export async function loadModelMesh(url: string, onProgress: (fraction: number) 
 }
 
 const MAX_MESH_BYTES = 160 * 1024 * 1024;
+
+export class LinkExpired extends Error {
+  constructor() {
+    super("The preview link has expired");
+    this.name = "LinkExpired";
+  }
+}
 
 function readModelMesh(buffer: ArrayBuffer): ModelMesh | null {
   if (buffer.byteLength < 16) return null;

@@ -1,9 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { loadModelMesh } from "@/lib/model-preview";
+import { LinkExpired, loadModelMesh } from "@/lib/model-preview";
 
 // Draws a portfolio model's preview mesh. It renders only when the view changes, so an open
 // viewer costs nothing while the recruiter reads.
@@ -13,6 +14,9 @@ export default function ModelViewer({ url, title, zoom = true }: { url: string; 
   const resetView = useRef<() => void>(() => {});
   const [progress, setProgress] = useState(0);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const router = useRouter();
+  // One re-sign per open viewer: a second refusal means something else is wrong.
+  const refreshed = useRef(false);
 
   useEffect(() => {
     const container = host.current;
@@ -27,15 +31,24 @@ export default function ModelViewer({ url, title, zoom = true }: { url: string; 
         cleanup = draw(container, mesh, zoom, (reset) => (resetView.current = reset));
         setState("ready");
       })
-      .catch(() => {
-        if (!abort.signal.aborted) setState("error");
+      .catch((error) => {
+        if (abort.signal.aborted) return;
+        // The page was open past the link's hour: re-render it for fresh links. The new url
+        // arrives as a prop and this effect runs again, still showing "Loading model".
+        if (error instanceof LinkExpired && !refreshed.current) {
+          refreshed.current = true;
+          router.refresh();
+          return;
+        }
+        console.error("3D preview failed to load", error);
+        setState("error");
       });
 
     return () => {
       abort.abort();
       cleanup();
     };
-  }, [url, zoom]);
+  }, [url, zoom, router]);
 
   return (
     <div className="model-viewer">
