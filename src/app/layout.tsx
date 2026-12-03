@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Montserrat, Urbanist } from "next/font/google";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
@@ -14,6 +14,14 @@ const urbanist = Urbanist({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
 });
+
+// The browser chrome (mobile address bar) matches the page in either theme.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#EDEFF3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E1820" },
+  ],
+};
 
 const PREVIEW_ALT = "The LHR Careers logo over the Longhorn Racing solar car on track";
 

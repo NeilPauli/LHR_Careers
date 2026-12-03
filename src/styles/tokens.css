@@ -37,6 +37,12 @@
   --color-combustion: #FFC871;
   --color-notice: #FFF6E5;
   --color-notice-ink: #7A4A00;
+  /* Dark fields (landing bands, the sign-in photo) and the text on them. They stay dark in both themes. */
+  --color-inverse: #0E2A38;
+  --color-inverse-ink: #FFFFFF;
+  --color-inverse-muted: #EDEFF3;
+  --color-inverse-hover: #E3EEF3;
+  --color-shadow: rgb(14 42 56 / 0.14);
   --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
@@ -48,6 +54,7 @@
   --tracking-display: -0.02em;
 }
 :root {
+  color-scheme: light dark;
   --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;
@@ -82,3 +89,34 @@
 }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+
+/* Dark mode follows the visitor's system setting. Same roles, recoloured: surfaces step lighter as
+   they rise, and Ocean Blue lightens so it reads as text on dark paper, with dark ink on its buttons. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-error: #F4877E;
+    --color-error-wash: #3A1A17;
+    --color-success: #5CCB94;
+    --color-success-wash: #123323;
+    --color-paper: #0E1820;
+    --color-paper-2: #15232D;
+    --color-paper-3: #1C2C37;
+    --color-ink: #E8EEF2;
+    --color-ink-2: #C4D1D9;
+    --color-muted: #9AACB8;
+    --color-rule: #2B3D49;
+    --color-control: #6B808E;
+    --color-brand-gray: #6F8794;
+    --color-accent: #5CB4DC;
+    --color-accent-hover: #82C6E6;
+    --color-accent-wash: #15384A;
+    --color-accent-ink: #06202D;
+    --color-focus: #5CB4DC;
+    --color-notice: #3A2C10;
+    --color-notice-ink: #F6CD84;
+    --color-inverse: #0A3346;
+    --color-inverse-muted: #C9D7DF;
+    --color-inverse-hover: #D6E6EE;
+    --color-shadow: rgb(0 0 0 / 0.5);
+  }
+}

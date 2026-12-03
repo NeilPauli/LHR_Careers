@@ -65,7 +65,7 @@
 /* The team's colour, as a band at the start of each stripe, like the mark it comes from. */
 .l-stripe::before { content: ""; position: absolute; inset: 0 auto 0 0; z-index: 1; width: calc(var(--h) * 0.1); background: var(--team-color); }
 /* Team captions sit straight on the photograph, as on the team's own site: small white capitals. */
-.l-chip { position: absolute; left: calc(var(--h) * 0.1 + 20px); bottom: 16px; z-index: 1; color: var(--color-paper-2); font-family: var(--font-display); font-size: 13px; font-weight: 700; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; text-shadow: 0 1px 8px rgb(0 0 0 / 0.55); }
+.l-chip { position: absolute; left: calc(var(--h) * 0.1 + 20px); bottom: 16px; z-index: 1; color: var(--color-inverse-ink); font-family: var(--font-display); font-size: 13px; font-weight: 700; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; text-shadow: 0 1px 8px rgb(0 0 0 / 0.55); }
 
 /* Access: the pitch beside the team's record */
 .l-access { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--col-gap); align-items: start; padding: var(--gap) var(--pad) 0; }
@@ -79,17 +79,17 @@
 .l-rank a { font-size: 16px; color: var(--color-accent); text-underline-offset: 3px; }
 
 /* Rankings: the one dark field before the directory */
-.l-rank { margin-top: var(--gap); padding: clamp(56px, 6vw, 96px) var(--pad); background: var(--color-ink); color: var(--color-accent-ink); }
+.l-rank { margin-top: var(--gap); padding: clamp(56px, 6vw, 96px) var(--pad); background: var(--color-inverse); color: var(--color-inverse-ink); }
 .l-rank-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px var(--col-gap); align-items: end; }
 .l-rank-head { display: grid; gap: 16px; }
-.l-rank-head p { max-width: 26rem; color: var(--color-paper); }
+.l-rank-head p { max-width: 26rem; color: var(--color-inverse-muted); }
 .landing .l-rank a { color: var(--color-combustion); }
-.landing .l-rank a:hover { color: var(--color-accent-ink); }
+.landing .l-rank a:hover { color: var(--color-inverse-ink); }
 .l-rank-data { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; }
 .l-rank-data > div { display: flex; flex-direction: column; gap: 8px; }
 .l-rank-data dd { order: 1; font-family: var(--font-display); font-size: clamp(56px, 6vw, 92px); font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.l-rank-data dt { order: 2; font-size: 18px; line-height: 1.35; color: var(--color-paper); max-width: 12rem; }
-.landing .l-rank-note { grid-column: 2; font-size: 16px; color: var(--color-paper); }
+.l-rank-data dt { order: 2; font-size: 18px; line-height: 1.35; color: var(--color-inverse-muted); max-width: 12rem; }
+.landing .l-rank-note { grid-column: 2; font-size: 16px; color: var(--color-inverse-muted); }
 
 /* Sample profile: the page's proof */
 .l-sample { display: grid; gap: 40px; padding: var(--gap) var(--pad) clamp(64px, 8vw, 128px); background: var(--color-paper); }
@@ -119,11 +119,11 @@
 .landing .l-model-pane > p { font-size: 16px; color: var(--color-muted); }
 .l-model .model-canvas, .l-model .model-status { height: clamp(300px, 34vw, 440px); min-height: 0; }
 .l-model .model-canvas { background: var(--color-paper-3); }
-.l-contact { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; padding: 24px; background: var(--color-ink); color: var(--color-accent-ink); }
+.l-contact { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; padding: 24px; background: var(--color-inverse); color: var(--color-inverse-ink); }
 .landing .l-contact > p:first-child { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
-.l-contact-action { grid-row: 1 / 3; grid-column: 2; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: var(--radius-control); background: var(--color-paper-2); color: var(--color-ink); font-family: var(--font-display); font-size: 16px; font-weight: 600; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
-.l-contact-action:hover { background: var(--color-accent-wash); }
-.landing .l-contact-note { font-size: 16px; color: var(--color-paper); }
+.l-contact-action { grid-row: 1 / 3; grid-column: 2; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: var(--radius-control); background: var(--color-inverse-ink); color: var(--color-inverse); font-family: var(--font-display); font-size: 16px; font-weight: 600; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
+.l-contact-action:hover { background: var(--color-inverse-hover); }
+.landing .l-contact-note { font-size: 16px; color: var(--color-inverse-muted); }
 
 /* Features: one wide row, then the two on the way */
 .l-features { display: grid; gap: clamp(40px, 5vw, 72px); padding: clamp(64px, 8vw, 128px) var(--pad) 0; }
@@ -176,15 +176,15 @@
 .landing .l-cal-block[data-kind="booked"] strong { font-size: 14px; font-weight: 600; }
 
 /* Testimonials: only when a real quote exists */
-.l-voices { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); margin-top: var(--gap); background: var(--color-ink); color: var(--color-accent-ink); }
+.l-voices { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); margin-top: var(--gap); background: var(--color-inverse); color: var(--color-inverse-ink); }
 .l-voices-photo { position: relative; min-height: 420px; }
 .l-voices-photo img { object-fit: cover; }
 .l-voices-text { display: grid; gap: 32px; align-content: center; padding: clamp(40px, 6vw, 96px) var(--pad) clamp(40px, 6vw, 96px) clamp(32px, 5vw, 80px); }
 .l-quote { display: grid; gap: 12px; margin: 0; }
 .l-quote blockquote { margin: 0; }
 .landing .l-quote blockquote p { font-family: var(--font-display); font-size: clamp(22px, 2.2vw, 32px); font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; max-width: 30ch; }
-.l-quote figcaption { display: grid; gap: 2px; font-size: 16px; color: var(--color-paper); }
-.l-quote figcaption strong { color: var(--color-accent-ink); }
+.l-quote figcaption { display: grid; gap: 2px; font-size: 16px; color: var(--color-inverse-muted); }
+.l-quote figcaption strong { color: var(--color-inverse-ink); }
 
 /* Close: the stripes return, from the left, and the car pulls up to the button. */
 .l-cta { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--col-gap); align-items: center; margin-top: var(--gap); padding: clamp(56px, 6vw, 96px) var(--pad) clamp(56px, 6vw, 96px) 0; background: var(--color-paper); overflow: clip; }
@@ -311,4 +311,9 @@
   .l-cal { --hour: 120px; grid-template-columns: 44px repeat(3, minmax(0, 1fr)); }
   .l-cal-wide { display: none; }
   .l-cal-block { padding-inline: 6px; }
+}
+
+/* Dark mode: tyre marks and rubber show as light smudges on the dark road. */
+@media (prefers-color-scheme: dark) {
+  .landing { --racer-marks: rgb(255 255 255 / 0.12); --racer-rubber: rgb(255 255 255 / 0.2); }
 }
