@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireViewer } from "@/lib/auth";
-import { emailBookingConfirmed, loadBooking } from "@/lib/bookings";
+import { emailBookingConfirmed, loadBooking, openTimeBlock, openTimeBlockMessage } from "@/lib/bookings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BookResult } from "@/app/book/[id]/actions";
 
@@ -19,6 +19,9 @@ export async function bookOpenTime(_prev: BookResult, formData: FormData): Promi
   const startsAt = new Date(slot);
   if (!UUID.test(recruiter)) return { status: "error", message: "This recruiter isn't taking bookings right now." };
   if (!slot || Number.isNaN(startsAt.getTime())) return { status: "error", message: "Pick one of the times." };
+
+  const block = await openTimeBlock(viewer.id, viewer.team);
+  if (block) return { status: "error", message: openTimeBlockMessage(block) };
 
   const { data, error } = await createAdminClient().rpc("book_open_time", { p_recruiter: recruiter, p_student: viewer.id, p_starts_at: startsAt.toISOString() });
   if (error) {

@@ -5,7 +5,10 @@ import { BOOKINGS_ADDRESS, sendEmail } from "@/lib/email";
 import { bookingCancelledEmail, bookingConfirmedEmail, bookingInviteEmail } from "@/lib/email-templates";
 import { publicEnv } from "@/lib/env";
 import { buildIcs } from "@/lib/ics";
+import { loadStudentProfile, readiness } from "@/lib/student";
+import { joinList } from "@/lib/student-options";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 // Bookings: a recruiter invites a student, the student picks one of the recruiter's open times, and
 // both get calendar invites by email. The server decides who is asking (signed-in recruiter or
@@ -297,4 +300,26 @@ export async function emailBookingCancelled(booking: BookingDetail, by: BookingP
       { fromBookings: true, attachments: [ics(booking, "CANCEL", manageUrl)] },
     );
   }
+}
+
+// ── Who can book open times ──────────────────────────────────────────────
+// A member books open times only once recruiters can see their profile: the same is_listable rule
+// the Student directory uses (complete and not hidden). Null when they can book; otherwise why not.
+// Personal invitations aren't gated: the recruiter has already chosen that student.
+export type BookingBlock = { hidden: boolean; missing: string[] };
+
+export async function openTimeBlock(viewerId: string, team: string | null): Promise<BookingBlock | null> {
+  const supabase = await createClient();
+  const { data: listable, error } = await supabase.rpc("is_listable", { p_student: viewerId });
+  if (error) throw error;
+  if (listable === true) return null;
+  const profile = await loadStudentProfile(viewerId, team ?? "");
+  const { missingForPartners } = readiness(profile.student, profile.skillIds.length, profile.files);
+  return { hidden: profile.student ? !profile.student.visible : false, missing: missingForPartners };
+}
+
+export function openTimeBlockMessage(block: BookingBlock) {
+  if (block.missing.length > 0) return `Finish your profile before booking a time. Add ${joinList(block.missing)}.`;
+  if (block.hidden) return "Your profile is hidden from Partners. Show it again before booking a time.";
+  return "Finish your profile before booking a time.";
 }

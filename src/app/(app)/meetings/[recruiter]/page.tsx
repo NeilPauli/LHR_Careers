@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SlotPicker } from "@/app/book/[id]/book-forms";
 import { requireViewer } from "@/lib/auth";
-import { openRecruiters, recruiterSlots, STUDENT_TIMEZONE } from "@/lib/bookings";
+import { openRecruiters, openTimeBlock, recruiterSlots, STUDENT_TIMEZONE } from "@/lib/bookings";
+import { joinList } from "@/lib/student-options";
 import { groupSlots, todayIn, zoneLongName } from "@/lib/slot-days";
 import { createClient } from "@/lib/supabase/server";
 import { bookOpenTime } from "../actions";
@@ -31,8 +32,9 @@ export default async function RecruiterTimesPage({ params }: Props) {
     .gt("ends_at", new Date().toISOString())
     .maybeSingle();
 
+  const block = existing ? null : await openTimeBlock(viewer.id, viewer.team);
   const zone = STUDENT_TIMEZONE;
-  const days = existing ? [] : groupSlots(await recruiterSlots(id, viewer.id, recruiter.minutes), zone);
+  const days = existing || block ? [] : groupSlots(await recruiterSlots(id, viewer.id, recruiter.minutes), zone);
 
   return (
     <div className="admin-stack narrow-wide">
@@ -62,6 +64,19 @@ export default async function RecruiterTimesPage({ params }: Props) {
             You already have a time booked with {recruiter.name}.{" "}
             <Link href={`/book/${existing.id}`} className="link">
               Open it to change or cancel
+            </Link>
+          </p>
+        </div>
+      ) : block ? (
+        <div className="notice notice-pending" role="status">
+          <p>
+            {block.missing.length > 0 ? (
+              <>Recruiters need to see your profile before you book. Add {joinList(block.missing)} to book a time.</>
+            ) : (
+              <>Your profile is hidden from Partners. Show it again to book a time.</>
+            )}{" "}
+            <Link href="/profile" className="link">
+              {block.missing.length > 0 ? "Finish your profile" : "Open your profile"}
             </Link>
           </p>
         </div>
