@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lockup } from "@/components/lockup";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { bookingAccess, bookingSlots, formatMeeting, STUDENT_TIMEZONE } from "@/lib/bookings";
 import { groupSlots as group } from "@/lib/slot-days";
 import { CancelForm, SlotPicker } from "./book-forms";
@@ -28,6 +29,7 @@ export default async function BookPage({ params, searchParams }: Props) {
         <Link href="/" className="signin-lockup" aria-label="LHR Careers">
           <Lockup height={44} />
         </Link>
+        <ThemeSwitch />
       </header>
       <main className="standalone-main book-main">{children}</main>
     </div>

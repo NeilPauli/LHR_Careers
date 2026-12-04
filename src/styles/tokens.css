@@ -14,35 +14,35 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --color-error: #B42318;
-  --color-error-wash: #FDECEA;
-  --color-success: #1F7A4D;
-  --color-success-wash: #E4F4EA;
-  --color-paper: #EDEFF3;
-  --color-paper-2: #FFFFFF;
-  --color-paper-3: #F5F6F8;
-  --color-ink: #0E2A38;
-  --color-ink-2: #2E4653;
-  --color-muted: #4D6270;
-  --color-rule: #D5DCE2;
-  --color-control: #7A8D99;
-  --color-brand-gray: #9CADB7;
-  --color-accent: #045F85;
-  --color-accent-hover: #034C6B;
-  --color-accent-wash: #E3EEF3;
-  --color-accent-ink: #FFFFFF;
-  --color-focus: #045F85;
+  --color-error: light-dark(#B42318, #F4877E);
+  --color-error-wash: light-dark(#FDECEA, #3A1A17);
+  --color-success: light-dark(#1F7A4D, #5CCB94);
+  --color-success-wash: light-dark(#E4F4EA, #123323);
+  --color-paper: light-dark(#EDEFF3, #0E1820);
+  --color-paper-2: light-dark(#FFFFFF, #15232D);
+  --color-paper-3: light-dark(#F5F6F8, #1C2C37);
+  --color-ink: light-dark(#0E2A38, #E8EEF2);
+  --color-ink-2: light-dark(#2E4653, #C4D1D9);
+  --color-muted: light-dark(#4D6270, #9AACB8);
+  --color-rule: light-dark(#D5DCE2, #2B3D49);
+  --color-control: light-dark(#7A8D99, #6B808E);
+  --color-brand-gray: light-dark(#9CADB7, #6F8794);
+  --color-accent: light-dark(#045F85, #5CB4DC);
+  --color-accent-hover: light-dark(#034C6B, #82C6E6);
+  --color-accent-wash: light-dark(#E3EEF3, #15384A);
+  --color-accent-ink: light-dark(#FFFFFF, #06202D);
+  --color-focus: light-dark(#045F85, #5CB4DC);
   --color-solar: #FF9404;
   --color-electric: #FFB526;
   --color-combustion: #FFC871;
-  --color-notice: #FFF6E5;
-  --color-notice-ink: #7A4A00;
+  --color-notice: light-dark(#FFF6E5, #3A2C10);
+  --color-notice-ink: light-dark(#7A4A00, #F6CD84);
   /* Dark fields (landing bands, the sign-in photo) and the text on them. They stay dark in both themes. */
-  --color-inverse: #0E2A38;
+  --color-inverse: light-dark(#0E2A38, #0A3346);
   --color-inverse-ink: #FFFFFF;
-  --color-inverse-muted: #EDEFF3;
-  --color-inverse-hover: #E3EEF3;
-  --color-shadow: rgb(14 42 56 / 0.14);
+  --color-inverse-muted: light-dark(#EDEFF3, #C9D7DF);
+  --color-inverse-hover: light-dark(#E3EEF3, #D6E6EE);
+  --color-shadow: light-dark(rgb(14 42 56 / 0.14), rgb(0 0 0 / 0.5));
   --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
@@ -87,36 +87,8 @@
   --z-tooltip: 600;
   --rule-hair: 1px;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
-
-/* Dark mode follows the visitor's system setting. Same roles, recoloured: surfaces step lighter as
-   they rise, and Ocean Blue lightens so it reads as text on dark paper, with dark ink on its buttons. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-error: #F4877E;
-    --color-error-wash: #3A1A17;
-    --color-success: #5CCB94;
-    --color-success-wash: #123323;
-    --color-paper: #0E1820;
-    --color-paper-2: #15232D;
-    --color-paper-3: #1C2C37;
-    --color-ink: #E8EEF2;
-    --color-ink-2: #C4D1D9;
-    --color-muted: #9AACB8;
-    --color-rule: #2B3D49;
-    --color-control: #6B808E;
-    --color-brand-gray: #6F8794;
-    --color-accent: #5CB4DC;
-    --color-accent-hover: #82C6E6;
-    --color-accent-wash: #15384A;
-    --color-accent-ink: #06202D;
-    --color-focus: #5CB4DC;
-    --color-notice: #3A2C10;
-    --color-notice-ink: #F6CD84;
-    --color-inverse: #0A3346;
-    --color-inverse-muted: #C9D7DF;
-    --color-inverse-hover: #D6E6EE;
-    --color-shadow: rgb(0 0 0 / 0.5);
-  }
-}

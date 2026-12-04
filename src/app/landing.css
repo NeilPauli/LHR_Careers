@@ -19,8 +19,8 @@
   --racer-glass: #8dbcc1;
   --racer-axle: #777a83;
   --racer-smoke: #c4c7ce;
-  --racer-marks: rgb(25 28 38 / 0.14);
-  --racer-rubber: rgb(25 28 38 / 0.26);
+  --racer-marks: light-dark(rgb(25 28 38 / 0.14), rgb(255 255 255 / 0.12));
+  --racer-rubber: light-dark(rgb(25 28 38 / 0.26), rgb(255 255 255 / 0.2));
   --racer-number-font: Arial, Helvetica, sans-serif;
   background: var(--color-paper-2);
   color: var(--color-ink);
@@ -247,7 +247,8 @@
 .l-footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px clamp(20px, 3vw, 40px); }
 .l-footer-links a { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--color-ink); text-decoration: none; text-underline-offset: 4px; transition: color var(--dur-micro) var(--ease-out); }
 .l-footer-links a:hover { color: var(--color-accent); text-decoration: underline; }
-.landing .l-footer-note { grid-column: 1 / -1; font-size: 16px; color: var(--color-muted); }
+.l-footer-notes { grid-column: 1 / -1; display: grid; gap: var(--space-xs); color: var(--color-muted); }
+.landing .l-footer-notes p { font-size: 16px; }
 
 /* Motion: the hero stripes open like a shutter; section parts rise in as they arrive. */
 @keyframes l-shutter { from { clip-path: inset(0 100% 0 0 round 12px); } to { clip-path: inset(0 0 0 0 round 0); } }
@@ -291,6 +292,8 @@
   .l-footer-links { justify-content: flex-start; }
 }
 @media (max-width: 40rem) {
+  .l-bar, .l-nav { gap: var(--space-sm); }
+  .l-nav a { font-size: var(--text-sm); white-space: nowrap; }
   .l-nav-section { display: none; }
   .landing .l-lede { font-size: 18px; }
   .l-hero h1 { font-size: clamp(38px, 10.4vw, 56px); }
@@ -311,9 +314,4 @@
   .l-cal { --hour: 120px; grid-template-columns: 44px repeat(3, minmax(0, 1fr)); }
   .l-cal-wide { display: none; }
   .l-cal-block { padding-inline: 6px; }
-}
-
-/* Dark mode: tyre marks and rubber show as light smudges on the dark road. */
-@media (prefers-color-scheme: dark) {
-  .landing { --racer-marks: rgb(255 255 255 / 0.12); --racer-rubber: rgb(255 255 255 / 0.2); }
 }

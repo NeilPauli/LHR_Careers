@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Urbanist } from "next/font/google";
+import Script from "next/script";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
 
@@ -51,8 +52,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${urbanist.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${montserrat.variable} ${urbanist.variable}`} suppressHydrationWarning>
+      <body>
+        <Script id="lhr-theme" strategy="beforeInteractive">{`
+          try {
+            const theme = localStorage.getItem("lhr-theme");
+            if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+          } catch {}
+        `}</Script>
+        {children}
+      </body>
     </html>
   );
 }

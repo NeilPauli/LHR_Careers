@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { GoogleIcon } from "@/components/google-icon";
 import { Lockup } from "@/components/lockup";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { getViewer, homeFor } from "@/lib/auth";
 import { googleSignInEnabled } from "@/lib/auth-providers";
 import { SIGN_IN_PHOTOS, firstPhotoIndex } from "@/lib/photos";
@@ -43,9 +44,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <SignInPhotos photos={SIGN_IN_PHOTOS} start={firstPhotoIndex()} />
 
       <section className="signin-panel" aria-labelledby="signin-title">
-        <Link href="/login" className="signin-lockup" aria-label="LHR Careers">
-          <Lockup height={52} />
-        </Link>
+        <header className="signin-header">
+          <Link href="/login" className="signin-lockup" aria-label="LHR Careers">
+            <Lockup height={52} />
+          </Link>
+          <ThemeSwitch />
+        </header>
 
         <div className="signin-body">
           <h1 id="signin-title">Sign in</h1>

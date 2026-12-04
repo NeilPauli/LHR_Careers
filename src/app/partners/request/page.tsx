@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lockup } from "@/components/lockup";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { PartnerRequestForm } from "@/components/partner-request-form";
 
 export const metadata: Metadata = { title: "Request Partner access" };
@@ -12,6 +13,7 @@ export default function PartnerRequestPage() {
         <Link href="/login" className="signin-lockup" aria-label="LHR Careers">
           <Lockup height={44} />
         </Link>
+        <ThemeSwitch />
       </header>
       <main className="standalone-main narrow">
         <header className="page-head">

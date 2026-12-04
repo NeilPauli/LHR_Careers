@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lockup } from "@/components/lockup";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { ModelPreviewButton } from "@/components/model-preview-button";
 import { openShare, recordShareView, sharedStudents } from "@/lib/shortlists";
 import { teamName } from "@/lib/teams";
@@ -26,6 +27,7 @@ export default async function SharedShortlistPage({ params, searchParams }: Prop
       <div className="standalone">
         <header className="standalone-bar">
           <Lockup height={44} />
+          <ThemeSwitch />
         </header>
         <main className="standalone-main narrow">
           <header className="page-head">
@@ -44,6 +46,7 @@ export default async function SharedShortlistPage({ params, searchParams }: Prop
     <div className="standalone">
       <header className="standalone-bar standalone-bar-wide">
         <Lockup height={44} />
+        <ThemeSwitch />
       </header>
       <main className="standalone-main standalone-main-wide">
         <header className="page-head">

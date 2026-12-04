@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lockup } from "@/components/lockup";
+import { ThemeSwitch } from "@/components/theme-switch";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -19,6 +20,7 @@ export default function PrivacyPage() {
         <Link href="/" className="signin-lockup" aria-label="LHR Careers home">
           <Lockup height={44} />
         </Link>
+        <ThemeSwitch />
       </header>
       <main className="standalone-main narrow">
         <header className="page-head">

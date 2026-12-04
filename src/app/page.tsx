@@ -6,6 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { LandingModel } from "@/components/landing-model";
 import { LandingRacer } from "@/components/landing-racer";
 import { Lockup } from "@/components/lockup";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { getViewer, homeFor } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { TEAMS, type TeamSlug } from "@/lib/teams";
@@ -92,6 +93,7 @@ export default async function Home() {
             </a>
           )}
           <Link href="/login?door=partner">Partner sign in</Link>
+          <ThemeSwitch />
         </nav>
       </header>
 
@@ -405,7 +407,10 @@ export default async function Home() {
           <Link href="/login">Member sign in</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
-        <p className="l-footer-note">Photographs by Longhorn Racing. © {new Date().getFullYear()} Longhorn Racing, The University of Texas at Austin.</p>
+        <div className="l-footer-notes">
+          <p>Photographs by Longhorn Racing. © {new Date().getFullYear()} Longhorn Racing, The University of Texas at Austin.</p>
+          <p>Made by Ishan Singhal</p>
+        </div>
       </footer>
     </div>
   );

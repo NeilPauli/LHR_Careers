@@ -3,6 +3,7 @@ import type { Viewer } from "@/lib/auth";
 import { Logo } from "@/components/lockup";
 import { ListingAlert } from "@/components/listing-alert";
 import { NavLink } from "@/components/nav-link";
+import { ThemeSwitch } from "@/components/theme-switch";
 
 type NavItem = { href: string; label: string };
 
@@ -89,6 +90,7 @@ export function AppShell({
               </form>
             </div>
           </details>
+          <ThemeSwitch />
         </div>
       </header>
       {unlisted && <ListingAlert hidden={unlisted.hidden} />}

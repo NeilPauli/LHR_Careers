@@ -28,6 +28,42 @@
   ::placeholder { color: var(--color-control); font-weight: 400; opacity: 1; }
 }
 
+.theme-switch {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-height: 44px;
+  padding-inline: var(--space-2xs);
+  color: var(--color-muted);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.theme-switch:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.theme-switch-icons {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 24px);
+  align-items: center;
+  justify-items: center;
+  padding: var(--space-2xs);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-2);
+  font: 16px/1 system-ui, sans-serif;
+}
+.theme-switch-icons > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.theme-switch:hover .theme-switch-icons { border-color: var(--color-control); }
+.theme-switch[aria-checked="false"] .theme-switch-icons > :first-child,
+.theme-switch[aria-checked="true"] .theme-switch-icons > :last-child {
+  background: var(--color-accent-wash);
+  color: var(--color-accent);
+}
+
 /* ── Buttons: one primary style, one secondary, one quiet ───────────────── */
 .btn {
   display: inline-flex;
@@ -170,7 +206,7 @@ textarea.input { min-height: 96px; padding-block: 10px; resize: vertical; line-h
 }
 .signin-lockup { border-radius: var(--radius-chip); }
 .signin-panel > * { width: 100%; max-width: 26rem; }
-.signin-panel > .signin-lockup { display: block; }
+.signin-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .signin-lockup:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 6px; }
 .signin-body {
   display: grid;
@@ -225,7 +261,7 @@ textarea.input { min-height: 96px; padding-block: 10px; resize: vertical; line-h
 .shell-bar-inner {
   display: flex;
   align-items: center;
-  gap: var(--space-xl);
+  gap: clamp(var(--space-md), 2vw, var(--space-xl));
   max-width: 76rem;
   min-height: 60px;
   margin-inline: auto;
@@ -277,7 +313,7 @@ textarea.input { min-height: 96px; padding-block: 10px; resize: vertical; line-h
 .shell-menu-name { padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); overflow-wrap: anywhere; }
 .shell-main { flex: 1; width: 100%; max-width: 76rem; margin-inline: auto; padding: var(--space-xl) var(--space-lg) var(--space-3xl); }
 
-@media (max-width: 56rem) {
+@media (max-width: 64rem) {
   .shell-bar-inner { padding-inline: var(--space-md); gap: var(--space-md); }
   .shell-nav, .shell-account { display: none; }
   .shell-menu { display: block; }
@@ -332,7 +368,7 @@ textarea.input { min-height: 96px; padding-block: 10px; resize: vertical; line-h
 
 /* ── Standalone pages outside the shell ─────────────────────────────────── */
 .standalone { min-height: 100dvh; }
-.standalone-bar { max-width: calc(40rem + 2 * var(--space-lg)); margin-inline: auto; padding: var(--space-xl) var(--space-lg) 0; }
+.standalone-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); max-width: calc(40rem + 2 * var(--space-lg)); margin-inline: auto; padding: var(--space-xl) var(--space-lg) 0; }
 .standalone-main { max-width: calc(40rem + 2 * var(--space-lg)); margin-inline: auto; padding: var(--space-2xl) var(--space-lg) var(--space-3xl); }
 @media (max-width: 48rem) {
   .standalone-bar { padding: var(--space-md) var(--space-md) 0; }
