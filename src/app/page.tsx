@@ -102,7 +102,7 @@ export default async function Home() {
           <div className="l-hero-text">
             <h1 id="hero-title">Hire UT Austin engineers who build real race cars</h1>
             <p className="l-lede">
-              Browse resumes, subsystem work, and interactive 3D CAD from Longhorn Racing&apos;s Solar, Electric, and Combustion teams. Contact students directly with no recruiting middlemen.
+              Browse resumes, subsystem work, and interactive 3D CAD from Longhorn Racing teams & contact students directly.
             </p>
             <div className="l-actions">
               <Link href="/partners/request" className="l-button">
@@ -149,7 +149,7 @@ export default async function Home() {
         <section className="l-rank" aria-labelledby="rank-title">
           <div className="l-rank-inner">
             <div className="l-rank-head">
-              <h2 id="rank-title">UT Austin coursework is the baseline, not the filter</h2>
+              <h2 id="rank-title">Race beyond UT Austin coursework</h2>
               <p>
                 Every member studies at The University of Texas at Austin. On Longhorn Racing, they back up that coursework by designing, building, and racing competition vehicles.
               </p>
