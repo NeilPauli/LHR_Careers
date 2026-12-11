@@ -19,8 +19,9 @@ export default function PartnerRequestPage() {
         <header className="page-head">
           <h1>Request Partner access</h1>
           <p>
-            Recruiters from Longhorn Racing partner companies can browse student profiles and post jobs here. Tell us who
-            you are and an LHR officer will set up your account.
+            Directory access is for Longhorn Racing Partner companies only. Current Partners receive a sign-in link after
+            an LHR officer reviews your request. Not a Partner yet? Submit your details below and an officer will follow
+            up with our partnership agreements.
           </p>
         </header>
         <PartnerRequestForm />

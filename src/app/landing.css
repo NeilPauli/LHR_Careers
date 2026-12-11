@@ -54,9 +54,10 @@
 /* Hero: the three stripes, cropped by the right edge, each a team's photograph. */
 .l-hero { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); align-items: center; gap: 32px; min-height: clamp(560px, calc(100svh - 96px), 860px); padding: 0 0 var(--space-2xl) var(--pad); overflow: clip; }
 .l-hero-text { display: grid; gap: 28px; justify-items: start; }
-.l-hero h1 { font-size: clamp(44px, 5.6vw, 92px); line-height: 0.98; letter-spacing: -0.035em; }
+.l-hero h1 { font-size: clamp(40px, 4.6vw, 72px); line-height: 1.02; letter-spacing: -0.035em; }
 .landing .l-lede { max-width: 34rem; font-size: 20px; }
 .l-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.landing .l-action-note { max-width: 34rem; font-size: 15px; line-height: 1.5; color: var(--color-muted); }
 .l-stripes { --h: clamp(130px, 21svh, 220px); display: grid; gap: calc(var(--h) * 0.14); align-content: center; margin: 0 -10vw 0 0; }
 .l-stripe { position: relative; height: var(--h); margin: 0; overflow: hidden; border-radius: calc(var(--h) * var(--bar-r)); background: var(--team-color); }
 .l-stripe:nth-child(2) { margin-left: 9%; }
@@ -261,6 +262,7 @@
   .l-hero-text > * { animation: l-rise 700ms var(--ease-out) both; }
   .l-hero-text > :nth-child(2) { animation-delay: 80ms; }
   .l-hero-text > :nth-child(3) { animation-delay: 160ms; }
+  .l-hero-text > :nth-child(4) { animation-delay: 240ms; }
   /* Scrolled reveals start part-visible, so the page reads whole where scroll timelines don't run. */
   @supports (animation-timeline: view()) {
     .l-access-text > *, .l-record > div, .l-rank-data > div, .l-fit > li, .l-profile, .l-feature, .l-quote, .l-cta-text > * {

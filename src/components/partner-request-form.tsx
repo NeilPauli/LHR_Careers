@@ -17,8 +17,8 @@ export function PartnerRequestForm({ lockedEmail, defaultName = "" }: Props) {
     return (
       <div className="notice notice-success" role="status">
         <p>
-          Request received. An LHR officer will review it, and we&apos;ll email you a sign-in link once your company is
-          set up as a Partner.
+          Request received. An LHR officer will review it and email your sign-in link if your company is a current
+          Partner, or follow up with our partnership agreements if you are inquiring about partnering.
         </p>
       </div>
     );

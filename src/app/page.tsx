@@ -27,19 +27,19 @@ const HERO_PHOTOS: Record<TeamSlug, { src: string; position: string }> = {
   combustion: { src: "/photos/combustion-push.jpg", position: "50% 45%" },
 };
 
-// What a Partner can filter and read. `soon` marks what's on the way rather than built.
-const DIRECTORY_FEATURES: { title: string; items: { label: string; soon?: boolean }[] }[] = [
+// What a Partner can filter, inspect, and contact today.
+const DIRECTORY_FEATURES: { title: string; items: { label: string }[] }[] = [
   {
     title: "Filter by",
-    items: [{ label: "Team and subsystem" }, { label: "Major" }, { label: "Graduation date" }, { label: "Skills" }, { label: "Work authorization" }, { label: "Experience level", soon: true }],
+    items: [{ label: "Team and subsystem" }, { label: "Major" }, { label: "Graduation date" }, { label: "Skills" }, { label: "Work authorization" }],
   },
   {
     title: "See their work",
     items: [{ label: "Resume" }, { label: "Portfolio and video" }, { label: "Interactive CAD models" }, { label: "Engineering drawings" }],
   },
   {
-    title: "Availability",
-    items: [{ label: "Internship or full-time" }, { label: "Start date", soon: true }, { label: "Available through", soon: true }],
+    title: "Role and contact",
+    items: [{ label: "Internship or full-time" }, { label: "Direct email" }, { label: "LinkedIn" }],
   },
 ];
 
@@ -100,18 +100,21 @@ export default async function Home() {
       <main>
         <section className="l-hero" aria-labelledby="hero-title">
           <div className="l-hero-text">
-            <h1 id="hero-title">See what our engineers built</h1>
+            <h1 id="hero-title">Hire UT Austin engineers who build real race cars</h1>
             <p className="l-lede">
-              Longhorn Racing&apos;s Partners get a private directory of our race-car engineers.
+              Browse resumes, subsystem work, and interactive 3D CAD from Longhorn Racing&apos;s Solar, Electric, and Combustion teams. Contact students directly with no recruiting middlemen.
             </p>
             <div className="l-actions">
-              <a href="#sample" className="l-button">
+              <Link href="/partners/request" className="l-button">
+                Request Partner access
+              </Link>
+              <a href="#sample" className="l-link">
                 See a sample profile
               </a>
-              <Link href="/partners/request" className="l-link">
-                Become a Partner
-              </Link>
             </div>
+            <p className="l-action-note">
+              Partner-only access. Current LHR Partners receive a sign-in link after officer review. Not a Partner yet? Reach out through the same form to review our partnership agreements.
+            </p>
           </div>
           <div className="l-stripes">
             {TEAMS.map((t, i) => (
@@ -125,14 +128,10 @@ export default async function Home() {
 
         <section className="l-access" aria-labelledby="access-title">
           <div className="l-access-text">
-            <h2 id="access-title">Three race teams, one private directory</h2>
+            <h2 id="access-title">Skip the stack of identical class-project resumes</h2>
             <p>
-              Partnering with LHR opens the Student directory to your hiring team: engineers from our Solar, Electric and Combustion teams, each with the
-              resume, the work and the contact details in one place.
-            </p>
-            <p>
-              Looking for someone who has tested a circuit, machined a part or chased down a failure on the car? Start with the subsystem, then open a profile
-              to see who did the work.
+              Career fairs and Handshake bury builders under hundreds of class-project resumes. LHR Careers filters the pool before you open it. No student
+              appears in the directory without a resume and hardware proof: a CAD model, photo, or build video.
             </p>
           </div>
           <dl className="l-record">
@@ -150,9 +149,9 @@ export default async function Home() {
         <section className="l-rank" aria-labelledby="rank-title">
           <div className="l-rank-inner">
             <div className="l-rank-head">
-              <h2 id="rank-title">Where our engineers learn</h2>
+              <h2 id="rank-title">UT Austin coursework is the baseline, not the filter</h2>
               <p>
-                Every member studies at The University of Texas at Austin.
+                Every member studies at The University of Texas at Austin. On Longhorn Racing, they back up that coursework by designing, building, and racing competition vehicles.
               </p>
             </div>
             <dl className="l-rank-data">
@@ -175,8 +174,8 @@ export default async function Home() {
 
         <section className="l-sample" id="sample" aria-labelledby="sample-title">
           <div className="l-sample-head">
-            <h2 id="sample-title">What you&apos;d see in the directory</h2>
-            <p>A fictional student, laid out the way every real profile is: the resume, the work on the car, then how to reach them.</p>
+            <h2 id="sample-title">See what a profile holds before you request access</h2>
+            <p>Real student profiles stay private behind Partner sign-in. Jordan Reyes is a sample name paired with an actual LHR KiCad board you can rotate in 3D below.</p>
           </div>
 
           <ul className="l-fit">
@@ -185,10 +184,7 @@ export default async function Home() {
                 <h3>{group.title}</h3>
                 <ul className="l-tags">
                   {group.items.map((item) => (
-                    <li key={item.label} data-soon={item.soon || undefined}>
-                      {item.label}
-                      {item.soon && <span className="l-soon">, coming soon</span>}
-                    </li>
+                    <li key={item.label}>{item.label}</li>
                   ))}
                 </ul>
               </li>
@@ -204,7 +200,7 @@ export default async function Home() {
                 </p>
                 <p className="l-profile-role">Electrical and Computer Engineering, Electric team, Electronics subsystem</p>
               </div>
-              <span className="l-profile-flag">Fictional sample</span>
+              <span className="l-profile-flag">Sample profile · Real hardware</span>
             </header>
 
             <div className="l-profile-body">
@@ -246,7 +242,7 @@ export default async function Home() {
         </section>
 
         <section className="l-features" id="features" aria-labelledby="features-title">
-          <h2 id="features-title">More for your hiring team</h2>
+          <h2 id="features-title">Go from first look to scheduled interview in one place</h2>
 
           <div className="l-feature l-feature-wide">
             <div className="l-feature-text">
@@ -282,9 +278,9 @@ export default async function Home() {
             <div className="l-feature">
               <div className="l-feature-text">
                 <div className="l-feature-head">
-                  <h3>Post times for coffee chats</h3>
+                  <h3>Schedule 1-on-1 coffee chats</h3>
                 </div>
-                <p>Post the hours you&apos;re free. Any LHR student can book one, and the invite lands on both calendars.</p>
+                <p>Set your open hours once and invite students to pick a slot. No calendar integration required.</p>
               </div>
               <div className="l-ui" data-ui="">
                 <p className="l-ui-label">20-minute coffee chats, Central time</p>
@@ -385,14 +381,17 @@ export default async function Home() {
             ))}
           </div>
           <div className="l-cta-text">
-            <h2 id="cta-title">Looking for engineering talent?</h2>
-            <p>Partner with Longhorn Racing and open the Student directory to your recruiters.</p>
+            <h2 id="cta-title">Get your hiring team into the directory</h2>
+            <p>Search 300+ student engineers, download resumes, and share shortlists with engineering managers who never need an account.</p>
             <div className="l-cta-row">
               <Link href="/partners/request" className="l-button">
-                Become a Partner
+                Request Partner access
               </Link>
               <LandingRacer />
             </div>
+            <p className="l-action-note">
+              Partner-only access. Current Partners receive a sign-in link after officer review. Not a Partner yet? Use the form to ask for our partnership agreements.
+            </p>
           </div>
         </section>
       </main>
