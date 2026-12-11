@@ -27,19 +27,19 @@ const HERO_PHOTOS: Record<TeamSlug, { src: string; position: string }> = {
   combustion: { src: "/photos/combustion-push.jpg", position: "50% 45%" },
 };
 
-// What a Partner can filter, inspect, and contact today.
-const DIRECTORY_FEATURES: { title: string; items: { label: string }[] }[] = [
+// What a Partner can filter and read. `soon` marks what's on the way rather than built.
+const DIRECTORY_FEATURES: { title: string; items: { label: string; soon?: boolean }[] }[] = [
   {
     title: "Filter by",
-    items: [{ label: "Team and subsystem" }, { label: "Major" }, { label: "Graduation date" }, { label: "Skills" }, { label: "Work authorization" }],
+    items: [{ label: "Team and subsystem" }, { label: "Major" }, { label: "Graduation date" }, { label: "Skills" }, { label: "Work authorization" }, { label: "Experience level", soon: true }],
   },
   {
     title: "See their work",
     items: [{ label: "Resume" }, { label: "Portfolio and video" }, { label: "Interactive CAD models" }, { label: "Engineering drawings" }],
   },
   {
-    title: "Role and contact",
-    items: [{ label: "Internship or full-time" }, { label: "Direct email" }, { label: "LinkedIn" }],
+    title: "Availability",
+    items: [{ label: "Internship or full-time" }, { label: "Start date", soon: true }, { label: "Available through", soon: true }],
   },
 ];
 
@@ -184,7 +184,10 @@ export default async function Home() {
                 <h3>{group.title}</h3>
                 <ul className="l-tags">
                   {group.items.map((item) => (
-                    <li key={item.label}>{item.label}</li>
+                    <li key={item.label} data-soon={item.soon || undefined}>
+                      {item.label}
+                      {item.soon && <span className="l-soon">, coming soon</span>}
+                    </li>
                   ))}
                 </ul>
               </li>
