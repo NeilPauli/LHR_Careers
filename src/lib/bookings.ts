@@ -136,7 +136,7 @@ export async function bookingSlots(id: string): Promise<string[]> {
   return ((data ?? []) as string[]).map((slot) => new Date(slot).toISOString());
 }
 
-// ── Open times: recruiters any LHR member can book with ─────────────────
+// ── Open times: recruiters this student's team may book with ────────────
 
 export type OpenRecruiter = {
   id: string;

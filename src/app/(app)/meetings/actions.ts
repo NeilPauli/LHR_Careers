@@ -10,7 +10,7 @@ import type { BookResult } from "@/app/book/[id]/actions";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // A member books one of a recruiter's open times. The database checks the time is still open, the
-// recruiter's company is active and nobody is double booked.
+// recruiter's company is active, the student's team is one that company may see, and nobody is double booked.
 export async function bookOpenTime(_prev: BookResult, formData: FormData): Promise<BookResult> {
   const viewer = await requireViewer();
   if (viewer.accountType !== "member" || viewer.status !== "active") return { status: "error", message: "Only active LHR members can book." };
